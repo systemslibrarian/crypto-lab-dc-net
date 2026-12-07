@@ -1,0 +1,161 @@
+{
+  "recordedAt": "2026-12-07T23:17:31.513Z",
+  "baselinePassed": 7,
+  "baselineBuildPassed": true,
+  "validationCommand": "npm run build",
+  "sources": {
+    "src/dcnet/sender-challenge.ts": "848eef35727af990b375b7c9deb19a060e072384a16169baef157ba6ea0e1b59"
+  },
+  "testsSha256": {
+    "src/dcnet/sender-challenge.test.ts": "394fa70b839980274c79d8439252954c890e2fcffda3fb0570c6ff013b6a004b"
+  },
+  "runnerSha256": "39d5c09c6b42a4aeaf6ddf2e89ddbf5b662cc63eaefde85ffc4a263d77ff8118",
+  "sharedRunner": {
+    "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6",
+    "integrity": "sha512-w1iHeoynHD4Bjuyv01Vcgbtt3vgHykq8zE3jpe9Nfpyo1TNEHzctvEN3wl8muwrKHmoIIAz7GwNfJJpsvMW9gA=="
+  },
+  "mutations": [
+    {
+      "name": "inverted scorer",
+      "owner": "sender challenger runs a real DC-net round: the broadcasts XOR to the message, sent by the coin’s candidate",
+      "failureMessages": [
+        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/dc-net-challenge-mutations-CWdHXe/src/dcnet/sender-challenge.test.ts:85:44\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "worked program names the sender in every game when the coalition isolates C"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/dcnet/sender-challenge.ts": "8ac77045ce13207dd0ac9d4ca68f9df98fd5b247b7ab7d3709c55c16c74cf24a"
+      },
+      "killed": true
+    },
+    {
+      "name": "reversed worlds",
+      "owner": "sender challenger runs a real DC-net round: the broadcasts XOR to the message, sent by the coin’s candidate",
+      "failureMessages": [
+        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/dc-net-challenge-mutations-CWdHXe/src/dcnet/sender-challenge.test.ts:84:38\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "worked program names the sender in every game when the coalition isolates C"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/dcnet/sender-challenge.ts": "34e737a8f4326ca5c4143557893a33c5bdb78567dffcde99b21096728970b93a"
+      },
+      "killed": true
+    },
+    {
+      "name": "fixed coin",
+      "owner": "sender challenger runs a real DC-net round: the broadcasts XOR to the message, sent by the coin’s candidate",
+      "failureMessages": [
+        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/dc-net-challenge-mutations-CWdHXe/src/dcnet/sender-challenge.test.ts:84:38\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/dcnet/sender-challenge.ts": "3c4ca036aef9e046eceb9a081717c465862b3b12676737322638aa79fff9de6e"
+      },
+      "killed": true
+    },
+    {
+      "name": "worlds use different masks",
+      "owner": "sender challenger gives both worlds the same view shape and the same masks",
+      "failureMessages": [
+        "AssertionError: expected { AB: '391fa733ccf29a91', …(1) } to deeply equal { AB: '47c50fd53d472f23', …(1) }\n    at /tmp/dc-net-challenge-mutations-CWdHXe/src/dcnet/sender-challenge.test.ts:122:27\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/dcnet/sender-challenge.ts": "767fe174478cd46cbd825cbaddb2bdf0690994670413a1b78272771c52c286fe"
+      },
+      "killed": true
+    },
+    {
+      "name": "control coalition isolates C",
+      "owner": "sender challenger reveals exactly the masks incident to the coalition",
+      "failureMessages": [
+        "AssertionError: expected [ 'AB', 'BC', 'CD', 'DE' ] to deeply equal [ 'AB', 'BC' ]\n    at /tmp/dc-net-challenge-mutations-CWdHXe/src/dcnet/sender-challenge.test.ts:99:48\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "sender challenger isolates C exactly when the coalition disconnects it from E, per the lab’s own graph code",
+        "worked program can unmask no one as an outsider or with B alone, so always answers 0"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/dcnet/sender-challenge.ts": "c68555d713f55030c90f79addeba2b1d6705cca696d50b1db58a032fb45a58e0"
+      },
+      "killed": true
+    },
+    {
+      "name": "isolating coalition loses D",
+      "owner": "sender challenger isolates C exactly when the coalition disconnects it from E, per the lab’s own graph code",
+      "failureMessages": [
+        "AssertionError: expected true to be false // Object.is equality\n    at /tmp/dc-net-challenge-mutations-CWdHXe/src/dcnet/sender-challenge.test.ts:112:44\n    at file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run."
+      ],
+      "otherFailures": [
+        "sender challenger runs a real DC-net round: the broadcasts XOR to the message, sent by the coin’s candidate",
+        "sender challenger reveals exactly the masks incident to the coalition",
+        "worked program names the sender in every game when the coalition isolates C"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/dcnet/sender-challenge.ts": "6240c3b1f9675b949352367d2561d54e0aceb423fa0593ffeb0db406c6129640"
+      },
+      "killed": true
+    },
+    {
+      "name": "zero payload allowed",
+      "owner": "sender challenger runs a real DC-net round: the broadcasts XOR to the message, sent by the coin’s candidate",
+      "failureMessages": [
+        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/dc-net-challenge-mutations-CWdHXe/src/dcnet/sender-challenge.test.ts:78:40\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "worked program names the sender in every game when the coalition isolates C"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/dcnet/sender-challenge.ts": "dff9ef6e8b76e8b3e2e42ae6f76e005ce2ef97647ecf855d82c096a893db547b"
+      },
+      "killed": true
+    },
+    {
+      "name": "forgotten sticky failure",
+      "owner": "sender challenger refuses malformed calls and answers, and closes after finish",
+      "failureMessages": [
+        "Error: promise resolved \"{ coalition: [], …(5) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2179:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-dc-net/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-dc-net/node_modules/chai/index.js:1696:22)\n    at /tmp/dc-net-challenge-mutations-CWdHXe/src/dcnet/sender-challenge.test.ts:130:39\n    at process.processTicksAndRejections (n"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/dcnet/sender-challenge.ts": "564665f753e0dd153818f798dbc96f1378a6a6022b8bb1f2edd6fa33b81a3d4e"
+      },
+      "killed": true
+    },
+    {
+      "name": "game stays open after finish",
+      "owner": "sender challenger refuses malformed calls and answers, and closes after finish",
+      "failureMessages": [
+        "Error: promise resolved \"{ coalition: [], …(5) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2179:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-dc-net/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-dc-net/node_modules/chai/index.js:1696:22)\n    at /tmp/dc-net-challenge-mutations-CWdHXe/src/dcnet/sender-challenge.test.ts:139:40\n    at process.processTicksAndRejections (n"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "mutatedSha256": {
+        "src/dcnet/sender-challenge.ts": "05d1345c49e82ebadf0d248b5cffe9d318c50daca28a5331947d65230d786998"
+      },
+      "killed": true
+    }
+  ],
+  "restoredPassed": 7,
+  "restored": true,
+  "allKilled": true
+}

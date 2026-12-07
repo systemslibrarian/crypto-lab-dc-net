@@ -127,3 +127,15 @@ The lab is MIT licensed; see [LICENSE](LICENSE).
 _One of the browser demos in the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite._
 
 _"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31_
+
+## Attack Challenge
+
+Students write their own sender-tracing attack in JavaScript, in the shared Crypto Lab student runner (`crypto-lab-hidden-bit`, pinned at a reviewed commit). Each game runs one DC-net round in which C or E sends, and the program sees what its coalition sees.
+
+- **Outside observer:** exactly 1/2, a coin flip.
+- **Coalition {B, D}:** both of C's masks are known, so the sender is named in every game.
+- **Coalition {B} (control):** C and E stay connected, so every program scores exactly 1/2.
+
+The game, the predictions and the checker's 9 tested mutations are in [docs/attack-challenge.md](docs/attack-challenge.md).
+
+The shared runner is a devDependency here, because this lab ships no runtime dependencies (`scripts/verify-build.mjs`); Vite bundles it at build time.

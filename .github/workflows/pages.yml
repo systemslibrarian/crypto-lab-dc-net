@@ -55,6 +55,11 @@ jobs:
       - name: Install exact dependencies
         run: npm ci
 
+      - name: Reviewed shared runner pin policy
+        run: |
+          node --test tests/runner-pin.node.mjs
+          node scripts/check-runner-pin.mjs
+
       - name: Format
         run: npm run format:check
 
@@ -66,6 +71,17 @@ jobs:
 
       - name: Unit and coverage gate
         run: npm run test:coverage
+
+      - name: Student challenge scorer and game mutations
+        run: npm run test:student-mutations
+
+      - name: Upload student challenge mutation evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: student-challenge-mutations
+          path: test-results/student-challenge-mutations.json
+          if-no-files-found: ignore
 
       - name: Build production lesson
         run: npm run build
@@ -181,18 +197,33 @@ jobs:
       # Required by the workflow dispatch after a successful merge.
       actions: write
     steps:
+      # Execute the policy from the trusted base, never the proposed PR tree.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
       - id: meta
         uses: dependabot/fetch-metadata@v3
+      - name: Keep the shared classroom runner on its reviewed pin
+        id: runner_pin
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$HEAD_SHA"
+          node scripts/check-runner-pin.mjs --base "$BASE_SHA" --head "$HEAD_SHA" >> "$GITHUB_OUTPUT"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
 
       - name: Merge any bump whose gate went green
-        if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        if: steps.meta.outputs.update-type != 'version-update:semver-major' && steps.runner_pin.outputs.unchanged == 'true'
         # A sibling update can move main between the gate and merge. Retry that
         # benign race, then fail and leave the pull request open if it still
         # cannot land.
         run: |
           merged=""
           for attempt in 1 2 3; do
-            if gh pr merge --squash --delete-branch "$PR_URL"; then
+            if gh pr merge --squash --delete-branch --match-head-commit "$HEAD_SHA" "$PR_URL"; then
               merged=1
               break
             fi
@@ -211,4 +242,5 @@ jobs:
           gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

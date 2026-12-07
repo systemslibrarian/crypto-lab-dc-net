@@ -875,3 +875,43 @@ summary {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Student Attack Challenge: the runner reads --student-* tokens; map them onto this lab's palette. */
+#attack-challenge.student-workspace {
+  --student-bg: var(--background);
+  --student-bg-raised: var(--panel);
+  --student-surface: var(--panel);
+  --student-surface-2: var(--panel-raised);
+  --student-surface-3: var(--background-deep);
+  --student-border: var(--line);
+  --student-border-strong: var(--control-border);
+  --student-text: var(--ink);
+  --student-text-dim: var(--muted);
+  --student-text-muted: var(--muted);
+  --student-accent: var(--accent);
+  --student-accent-hover: var(--accent-bright);
+  --student-accent-ink: var(--background-deep);
+  --student-neutral: var(--muted);
+  --student-neutral-bg: var(--panel-soft);
+  --student-warning: var(--warning);
+  --student-warning-bg: var(--background);
+  --student-alarm: var(--danger);
+  --student-alarm-bg: var(--background);
+  --student-alarm-ink: var(--danger);
+  --student-ok: var(--accent-bright);
+  --student-ok-bg: var(--background);
+  --student-ok-ink: var(--accent-bright);
+  margin-top: 2rem;
+  min-width: 0;
+}
+:where(#attack-challenge.student-workspace) button {
+  width: auto;
+  margin-top: 0;
+}
+#attack-challenge.student-workspace button {
+  background-image: none;
+}
+#attack-challenge.student-workspace select {
+  appearance: auto;
+  background-image: none;
+}

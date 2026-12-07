@@ -976,7 +976,7 @@ test.describe("DC-net learner-visible claims", () => {
     }
     expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
 
-    await page.locator("details > summary").click();
+    await page.locator("details:not(#attack-challenge *) > summary").click();
     const links = [
       ["https://ir.cwi.nl/pub/2438", "Chaum"],
       ["https://doi.org/10.1007/BF00206326", "DOI"],

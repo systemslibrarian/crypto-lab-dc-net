@@ -112,11 +112,13 @@ test("skip link, tabs, forms, disclosure, and hidden panels obey keyboard contra
     ),
   ).toHaveCount(0);
 
-  const summary = page.locator("details > summary");
+  const summary = page.locator("details:not(#attack-challenge *) > summary");
   await summary.focus();
   await expect(summary).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.locator("details")).toHaveAttribute("open", "");
+  await expect(
+    page.locator("details:not(#attack-challenge *)"),
+  ).toHaveAttribute("open", "");
 });
 
 test("project links are keyboard reachable from a fresh document", async ({
@@ -144,7 +146,7 @@ test("status and output regions announce stale, refusal, and recomputed states",
 }) => {
   await page.goto(".");
   const statuses = page.locator(
-    '[role="status"][aria-live="polite"][aria-atomic="true"]',
+    '[role="status"][aria-live="polite"][aria-atomic="true"]:not(#attack-challenge *)',
   );
   await expect(statuses).toHaveCount(6);
   const outputs = page.locator('.output[aria-live="polite"]');

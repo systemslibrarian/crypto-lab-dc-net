@@ -138,7 +138,10 @@ export async function boot(
 ): Promise<void> {
   page.setDefaultTimeout(20_000);
   await page.emulateMedia({ colorScheme: osScheme, reducedMotion: "reduce" });
-  await page.addInitScript(() => localStorage.setItem("theme", "light"));
+  // Guarded: the student runner's sandboxed iframes run init scripts too, and have no localStorage.
+  await page.addInitScript(() => {
+    if (window.top === window) localStorage.setItem("theme", "light");
+  });
   await page.goto(".");
 
   expect(
@@ -181,9 +184,11 @@ export async function boot(
   await expect(
     page.locator('#collision-form button[type="submit"]'),
   ).toHaveCount(1);
-  await expect(page.locator('[role="status"][aria-live="polite"]')).toHaveCount(
-    6,
-  );
+  await expect(
+    page.locator(
+      '[role="status"][aria-live="polite"]:not(#attack-challenge *)',
+    ),
+  ).toHaveCount(6);
 
   const outputs = page.locator(".output[data-stale]");
   await expect(outputs).toHaveCount(6);
@@ -198,8 +203,10 @@ export async function boot(
   ).toEqual(Array.from({ length: 6 }, () => "polite"));
   await assertListSemantics(page);
 
-  await expect(page.locator("details")).toHaveCount(1);
-  await expect(page.locator("details[open]")).toHaveCount(0);
+  await expect(page.locator("details:not(#attack-challenge *)")).toHaveCount(1);
+  await expect(
+    page.locator("details[open]:not(#attack-challenge *)"),
+  ).toHaveCount(0);
   await expect(page.locator("a.cl-skip-link")).toHaveAttribute("href", "#app");
   await expect(page.locator("#app")).toHaveCount(1);
   await expect(
@@ -628,8 +635,10 @@ export async function driveAllStates(
   await page.locator("#reuse-button").click();
   await scanAt("mask reuse, distinct-mask control, and late disclosure");
 
-  await page.locator("details > summary").click();
-  await expect(page.locator("details[open]")).toHaveCount(1);
+  await page.locator("details:not(#attack-challenge *) > summary").click();
+  await expect(
+    page.locator("details[open]:not(#attack-challenge *)"),
+  ).toHaveCount(1);
   await scanAt("primary-source disclosure opened through its summary");
 
   await page.locator("#reuse-button").hover();
@@ -638,7 +647,9 @@ export async function driveAllStates(
   await page.locator(".cl-topbar .cl-btn").first().hover();
   await scanAt("top-bar control hovered");
 
-  await page.locator("details > summary").focus();
-  await expect(page.locator("details > summary")).toBeFocused();
+  await page.locator("details:not(#attack-challenge *) > summary").focus();
+  await expect(
+    page.locator("details:not(#attack-challenge *) > summary"),
+  ).toBeFocused();
   await scanAt("open disclosure summary focused");
 }
