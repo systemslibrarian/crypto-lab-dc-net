@@ -2,6 +2,16 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { boot, NARROW, scan } from "./gate";
 
+/**
+ * The sticky top bar covers whatever has scrolled under it, and axe 4.14 leaves
+ * text behind it undecided (bgOverlap). That is the scroll position, not the
+ * colours, so every challenge state is scanned from the top of the page.
+ */
+async function scanFromTop(page: Page, label: string): Promise<void> {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await scan(page, label);
+}
+
 /** The student Attack Challenge, driven the way a student drives it. */
 async function select(page: Page, id: string): Promise<void> {
   await page.locator("#student-exercise").selectOption(id);
@@ -94,7 +104,7 @@ test.describe("student attack challenge", () => {
         label.y < reset.y + reset.height &&
         reset.y < label.y + label.height;
       expect(overlap, "Restore starter overlaps the code label").toBe(false);
-      await scan(page, "challenge ready");
+      await scanFromTop(page, "challenge ready");
       await select(page, "dc-isolating");
       await loadWorked(page);
       await page.locator("#student-step").click();
@@ -103,7 +113,7 @@ test.describe("student attack challenge", () => {
         "step",
         { timeout: 60_000 },
       );
-      await scan(page, "worked attack, one committed game");
+      await scanFromTop(page, "worked attack, one committed game");
       await page
         .locator("#student-code")
         .fill(
@@ -114,7 +124,7 @@ test.describe("student attack challenge", () => {
         "data-state",
         "error",
       );
-      await scan(page, "oracle error");
+      await scanFromTop(page, "oracle error");
     });
   }
 });
