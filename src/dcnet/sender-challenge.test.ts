@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import {
   connectedComponents,
   FIVE_CYCLE_GRAPH,
@@ -11,7 +13,6 @@ import {
   type CoalitionMode,
   type SenderPlatform,
 } from "./sender-challenge.js";
-import { UNMASK_ATTACK } from "../student-challenge";
 
 function seeded(seed: number): SenderPlatform {
   let a = seed >>> 0;
@@ -46,8 +47,25 @@ type View = {
   knownMasks: Record<string, string>;
   aggregate: string;
 };
-const compile = (src: string) =>
-  new Function(`${src}\nreturn attack;`)() as (o: unknown) => Promise<0 | 1>;
+
+async function unmaskAttack(
+  oracles: Readonly<Record<string, (argument: unknown) => Promise<unknown>>>,
+): Promise<0 | 1> {
+  const view = (await oracles.view!(null)) as View;
+  for (const [index, who] of view.candidates.entries()) {
+    const edges = view.edges[who]!;
+    if (!edges.every((edge) => edge in view.knownMasks)) continue;
+    const input = xorBytes(
+      hexToBytes(view.broadcasts[who]!),
+      ...edges.map((edge) => hexToBytes(view.knownMasks[edge]!)),
+    );
+    return input.some((byte) => byte !== 0)
+      ? (index as 0 | 1)
+      : ((1 - index) as 0 | 1);
+  }
+  return 0;
+}
+
 async function wins(
   mode: CoalitionMode,
   games: number,
@@ -57,11 +75,8 @@ async function wins(
   for (let i = 0; i < games; i++) {
     const game = await createSenderChallenge(mode, seeded(seed0 + i));
     if (
-      (
-        await game.finish(
-          game.parseResult(await compile(UNMASK_ATTACK)(game.oracles)),
-        )
-      ).won
+      (await game.finish(game.parseResult(await unmaskAttack(game.oracles))))
+        .won
     )
       w++;
   }
@@ -69,6 +84,35 @@ async function wins(
 }
 
 describe("sender challenger", () => {
+  it("reproduces the shared browser and Python fixtures", async () => {
+    const fixtures = JSON.parse(
+      readFileSync(resolve("python/fixtures/vectors.json"), "utf8"),
+    ) as Array<{
+      name: string;
+      mode: CoalitionMode;
+      random: string[];
+      view: View;
+    }>;
+    for (const fixture of fixtures) {
+      const chunks = fixture.random.map(hexToBytes);
+      let cursor = 0;
+      const platform: SenderPlatform = {
+        randomBytes(length) {
+          const chunk = chunks[cursor++];
+          if (!chunk || chunk.length !== length) {
+            throw new Error(
+              `fixture ${fixture.name} requested ${length} bytes`,
+            );
+          }
+          return chunk;
+        },
+      };
+      const game = await createSenderChallenge(fixture.mode, platform);
+      expect(await game.oracles.view(null), fixture.name).toEqual(fixture.view);
+      expect(cursor, fixture.name).toBe(chunks.length);
+    }
+  });
+
   it("runs a real DC-net round: the broadcasts XOR to the message, sent by the coin’s candidate", async () => {
     for (const bit of [0, 1] as const) {
       const game = await createSenderChallenge("isolating", withBit(bit));
@@ -150,7 +194,7 @@ describe("worked program", () => {
     for (const mode of ["observer", "path"] as const) {
       for (const bit of [0, 1] as const) {
         const game = await createSenderChallenge(mode, withBit(bit, 7));
-        expect(await compile(UNMASK_ATTACK)(game.oracles)).toBe(0);
+        expect(await unmaskAttack(game.oracles)).toBe(0);
       }
     }
   });

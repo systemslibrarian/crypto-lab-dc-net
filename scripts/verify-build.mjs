@@ -21,8 +21,8 @@ if (!html.includes("/crypto-lab-dc-net/assets/")) {
   throw new Error("built HTML does not use the /crypto-lab-dc-net/ base path");
 }
 const assets = fs.readdirSync(path.join(dist, "assets"));
-if (!assets.some((name) => name.endsWith(".js"))) {
-  throw new Error("production build contains no JavaScript asset");
+if (!assets.some((name) => /^index-[A-Za-z0-9_-]+\.js$/.test(name))) {
+  throw new Error("production entry chunk is not named index-<hash>.js");
 }
 if (!assets.some((name) => name.endsWith(".css"))) {
   throw new Error("production build contains no CSS asset");
@@ -36,6 +36,34 @@ const deployedText = [
 ].join("\n");
 if (!deployedText.includes("DC-net")) {
   throw new Error("production build does not identify the DC-net lesson");
+}
+
+for (const expected of ["2026.12.10.1", "314.0.8", "Further reading"]) {
+  if (!deployedText.includes(expected)) {
+    throw new Error(`production build does not contain ${expected}`);
+  }
+}
+for (const movingOrRemote of ["cdn.jsdelivr.net", "unpkg.com", "/latest/"]) {
+  if (deployedText.includes(movingOrRemote)) {
+    throw new Error(
+      `production build contains a moving or remote runtime reference: ${movingOrRemote}`,
+    );
+  }
+}
+
+for (const relative of [
+  "dc-net-python-kit.zip",
+  "pyodide/pyodide.mjs",
+  "pyodide/pyodide.asm.mjs",
+  "pyodide/pyodide.asm.wasm",
+  "pyodide/python_stdlib.zip",
+  "pyodide/pyodide-lock.json",
+]) {
+  if (!fs.existsSync(path.join(dist, relative))) {
+    throw new Error(
+      `production build is missing self-hosted asset: ${relative}`,
+    );
+  }
 }
 for (const stale of ["Dedup Vault", "dedup-vault", "crypto-lab-dedup-vault"]) {
   if (deployedText.includes(stale)) {

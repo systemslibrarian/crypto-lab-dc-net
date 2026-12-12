@@ -57,9 +57,12 @@ for (const width of [320, 380, 390, 768, 1440]) {
       "collisions",
       "disruption",
       "reuse",
+      "challenge",
     ]) {
       await page.locator(`#tab-${panel}`).click();
-      await expect(page.locator(`#panel-${panel}`)).toBeVisible();
+      await expect(
+        page.locator(panel === "challenge" ? "#challenge" : `#panel-${panel}`),
+      ).toBeVisible();
       await settle(page);
       await assertHiddenElementsDoNotPaint(page, `${panel} at ${width}px`);
       await expectNoHorizontalOverflow(page, `${panel} at ${width}px`);
@@ -97,14 +100,14 @@ test("skip link, tabs, forms, disclosure, and hidden panels obey keyboard contra
   await expect(page.locator("#panel-round")).toBeHidden();
 
   await page.keyboard.press("End");
-  await expect(page.locator("#tab-reuse")).toBeFocused();
-  await expect(page.locator("#panel-reuse")).toBeVisible();
+  await expect(page.locator("#tab-challenge")).toBeFocused();
+  await expect(page.locator("#challenge")).toBeVisible();
   await page.keyboard.press("Home");
   await expect(round).toBeFocused();
   await expect(page.locator("#panel-round")).toBeVisible();
   await page.keyboard.press("ArrowLeft");
-  await expect(page.locator("#tab-reuse")).toBeFocused();
-  await expect(page.locator("#panel-reuse")).toBeVisible();
+  await expect(page.locator("#tab-challenge")).toBeFocused();
+  await expect(page.locator("#challenge")).toBeVisible();
 
   await expect(
     page.locator(
@@ -112,13 +115,14 @@ test("skip link, tabs, forms, disclosure, and hidden panels obey keyboard contra
     ),
   ).toHaveCount(0);
 
-  const summary = page.locator("details:not(#attack-challenge *) > summary");
+  const summary = page.locator("details:not(#challenge *) > summary");
   await summary.focus();
   await expect(summary).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(
-    page.locator("details:not(#attack-challenge *)"),
-  ).toHaveAttribute("open", "");
+  await expect(page.locator("details:not(#challenge *)")).toHaveAttribute(
+    "open",
+    "",
+  );
 });
 
 test("project links are keyboard reachable from a fresh document", async ({
@@ -146,7 +150,7 @@ test("status and output regions announce stale, refusal, and recomputed states",
 }) => {
   await page.goto(".");
   const statuses = page.locator(
-    '[role="status"][aria-live="polite"][aria-atomic="true"]:not(#attack-challenge *)',
+    '[role="status"][aria-live="polite"][aria-atomic="true"]:not(#challenge *)',
   );
   await expect(statuses).toHaveCount(6);
   const outputs = page.locator('.output[aria-live="polite"]');

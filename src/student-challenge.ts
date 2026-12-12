@@ -7,50 +7,73 @@ import {
   createSenderChallenge,
   type CoalitionMode,
 } from "./dcnet/sender-challenge";
+import { withReading } from "./reading";
 
-/** Unmask any candidate whose every pairwise mask the coalition holds. */
-export const UNMASK_ATTACK = `async function attack(oracle) {
-  const v = await oracle.view(null);
-  const hex = (h) => Uint8Array.from(h.match(/../g), (x) => parseInt(x, 16));
-  for (const [index, who] of v.candidates.entries()) {
-    const masks = v.edges[who];
-    if (!masks.every((e) => e in v.knownMasks)) continue;       // cannot unmask this one
-    // input = broadcast XOR every incident mask
-    const input = masks.reduce((acc, e) => acc.map((b, i) => b ^ hex(v.knownMasks[e])[i]), hex(v.broadcasts[who]));
-    const sent = input.some((b) => b !== 0);
-    return sent ? index : 1 - index;
-  }
-  return 0;   // no candidate can be unmasked: a guess
-}`;
+export const PYTHON_UNMASK_ATTACK = `def adversary(oracle) -> int:
+    view = oracle.view(None)
+    for index, who in enumerate(view["candidates"]):
+        edges = view["edges"][who]
+        if not all(edge in view["knownMasks"] for edge in edges):
+            continue
+        candidate_input = hex(view["broadcasts"][who])
+        for edge in edges:
+            candidate_input = xor(candidate_input, hex(view["knownMasks"][edge]))
+        sent = any(candidate_input)
+        return index if sent else 1 - index
+    return 0
+`;
 
-const starter = `async function attack(oracle) {
-  // await oracle.view(null) → { coalition, candidates: ['C', 'E'], edges, broadcasts, knownMasks, aggregate }.
-  // edges[p] lists the masks p uses; knownMasks holds those your coalition shares (hex).
-  // Return 0 if C sent the message, 1 if E did.
-  const v = await oracle.view(null);
-  return 0;   // replace with your own test
-}`;
+export const PYTHON_STARTER = `def adversary(oracle) -> int:
+    # The immutable view contains candidates C/E, broadcasts, graph edges,
+    # the coalition's known masks, and the public aggregate.
+    view = oracle.view(None)
+    # TODO: return 0 if C sent or 1 if E sent.
+    _ = view
+    return 0
+`;
 
-const apiHint =
-  "async function attack(oracle) → 0 (C sent) or 1 (E sent). await oracle.view(null) → { coalition, candidates, edges, broadcasts, knownMasks, aggregate }.";
+const pythonApiHint =
+  'def adversary(oracle) -> int returns exactly 0 for C or 1 for E. oracle.view(None) returns {"coalition": list[str], "candidates": ["C", "E"], "edges": dict[str, list[str]], "broadcasts": dict[str, str], "knownMasks": dict[str, str], "aggregate": str}. Hex strings encode exactly eight bytes.';
 
 function exercise(
   id: string,
   mode: CoalitionMode,
   label: string,
   description: string,
-  worked: StudentExercise<0 | 1>["worked"],
+  prediction: string,
+  explanation: string,
 ): StudentExercise<0 | 1> {
   return {
     id,
     label,
     description,
-    apiHint,
-    starter,
-    worked,
     inputHint:
-      "Each game: one round on the five-cycle A–B–C–D–E–A with fresh masks. C or E, by a fair coin, sends an 8-byte message. You see every broadcast and the masks your coalition shares.",
-    metric: { kind: "distinguishing" },
+      "Each trial runs the five-cycle A–B–C–D–E–A with fresh ideal masks. A fair bit chooses C or E to send one fresh nonzero eight-byte message. The immutable view reveals every broadcast and only the masks held by the named coalition.",
+    apiHint:
+      "async function attack(oracle) returns 0 for C or 1 for E. await oracle.view(null) returns the coalition view; repeated valid calls return the same snapshot.",
+    metric: {
+      kind: "distinguishing",
+      explanation:
+        "Success is the fraction of correct sender guesses; signed advantage is twice that rate minus one, retaining negative finite-sample estimates. The interval is Wilson’s success interval transformed to the advantage scale.",
+    },
+    card: withReading("challenge", {
+      construction: label,
+      game: "Receive only one coalition’s view of a fresh fair-bit DC-net round and return which candidate sent.",
+      budget:
+        "The view is immutable. Repeated valid view calls return the same data and no additional randomness; malformed calls fail the trial closed.",
+      predict: prediction,
+    }),
+    starter:
+      "async function attack(oracle) {\n  const view = await oracle.view(null);\n  void view;\n  return 0;\n}",
+    python: { starter: PYTHON_STARTER, apiHint: pythonApiHint },
+    worked: {
+      source:
+        "async function attack(oracle) {\n  const view = await oracle.view(null);\n  void view;\n  return 0;\n}",
+      pythonSource: PYTHON_UNMASK_ATTACK,
+      title: "Unmask any candidate whose incident masks are all known",
+      prediction,
+      explanation,
+    },
     createGame: () => createSenderChallenge(mode),
   };
 }
@@ -60,76 +83,78 @@ export const senderExercises: readonly StudentExercise<0 | 1>[] = [
     "dc-observer",
     "observer",
     "Outside observer: broadcasts only",
-    "No coalition. You see the five broadcasts and their XOR, which is the message.",
-    {
-      source: UNMASK_ATTACK,
-      title: "Try to unmask a candidate",
-      prediction:
-        "Success exactly 1/2. Without any mask, every broadcast is uniformly random in both worlds, so no program can do better than a coin; this one always answers 0.",
-      explanation:
-        "Each broadcast is hidden by masks the observer does not hold. Their XOR reveals the message, but nothing about which participant contributed it.",
-    },
+    "The observer sees every broadcast and their public XOR, but holds no pairwise mask.",
+    "Success exactly 1/2, advantage 0: the candidates remain in the same honest component, so the two fair-bit views have identical distributions.",
+    "The public aggregate reveals the message, not which compatible participant contributed it.",
   ),
   exercise(
     "dc-isolating",
     "isolating",
-    "Coalition {B, D}: both of C’s neighbours",
-    "B and D collude and pool their masks: AB, BC, CD and DE. Together they hold both masks C uses.",
-    {
-      source: UNMASK_ATTACK,
-      title: "Unmask C",
-      prediction:
-        "Success 1. C’s broadcast XOR BC XOR CD is C’s input, so the coalition sees directly whether C sent. Removing B and D splits the honest participants into {C} and {E, A}.",
-      explanation:
-        "A DC-net hides a sender only among the honest participants it stays connected to once the coalition is removed. C’s set has shrunk to itself.",
-    },
+    "Coalition {B, D}: C is isolated",
+    "B and D pool masks AB, BC, CD and DE, including both masks incident to C.",
+    "Success exactly 1, advantage 1: C’s broadcast XOR BC XOR CD is C’s input, so the coalition directly learns whether C sent.",
+    "Removing B and D leaves C alone while E remains connected to A. The coalition can therefore distinguish the two candidate senders in every valid trial.",
   ),
   exercise(
     "dc-path",
     "path",
     "Control: coalition {B} alone",
-    "B alone holds AB and BC. Removing B leaves the honest path C–D–E–A connected.",
-    {
-      source: UNMASK_ATTACK,
-      title: "The same program with one colluder",
-      prediction:
-        "Success exactly 1/2. Neither C nor E can be unmasked: C’s mask CD and both of E’s masks stay unknown. Because C and E remain connected through D, the two worlds give identical views.",
-      explanation:
-        "This is the control, and the guarantee here is information-theoretic: any program, however clever, scores 1/2. Compare the coalition panel above.",
-    },
+    "B holds AB and BC, while C and E stay connected through the honest path C–D–E–A.",
+    "Success exactly 1/2, advantage 0: neither candidate can be unmasked and the two fair-bit views have identical distributions.",
+    "A coalition narrows anonymity through the honest graph it leaves behind. Here one colluder does not separate C from E.",
   ),
 ];
 
-export function mountSenderChallenge(main: HTMLElement): void {
-  const panel = document.createElement("section");
-  panel.id = "attack-challenge";
-  panel.setAttribute("aria-label", "Student Attack Challenge");
-  main.append(panel);
+export function mountSenderChallenge(panel: HTMLElement): void {
   mountStudentWorkspace(panel, {
     exercises: senderExercises,
-    heading: "Attack Challenge: who sent the message?",
-    kicker: "WRITE, PREDICT, TEST",
+    kind: "Distinguish",
+    level: "Intermediate",
+    goal: "Write a Python sender-tracing attack and measure what each coalition can actually distinguish.",
+    heading: "Challenge",
+    kicker: "STUDENT-WRITTEN PYTHON",
     intro:
-      "Write your own sender-tracing attack in JavaScript. Each game runs one DC-net round in which C or E sends; your program sees what its coalition sees. Predict how often it names the sender, then see what the coalition’s shape changes.",
+      "Play an observer or coalition against one fresh DC-net round. The hidden sender is C or E, and your program receives only the selected coalition’s view before naming which candidate sent. Comparing connected and isolated candidates makes the lab’s sender-anonymity boundary measurable.",
     rules:
-      "Each game flips a fair coin for the sender and draws fresh masks. Your program returns 0 or 1. The score is the distinguishing success rate; 1/2 is a coin flip. A malformed answer, an exception or a timeout aborts the batch.",
+      "Each independent trial samples a fair hidden bit, a fresh nonzero eight-byte message and fresh pairwise masks. Your program may inspect the immutable view and must return the integer 0 for C or 1 for E. A malformed call, wrong return type, exception or timeout aborts the batch.",
+    worlds: [
+      {
+        label: "b = 0",
+        title: "C sends",
+        description: "Only C contributes the fresh nonzero message.",
+      },
+      {
+        label: "b = 1",
+        title: "E sends",
+        description: "Only E contributes the same fresh nonzero message.",
+      },
+    ],
+    runtimeHint:
+      "Every trial gets a fresh Python namespace, hidden bit, payload and masks. Python runs in a dedicated worker with an external deadline; a timeout terminates that worker and a later Run starts clean.",
+    traceHint:
+      "The transcript records the selected coalition and the number of masks in its public view. It never exports the hidden bit, unused masks or random state before scoring.",
+    languages: ["python"],
     classroom: {
       title: "A classroom experiment",
       steps: [
-        "Run one round in the panels above and check that the XOR of the broadcasts is the message.",
-        "Predict the success of an outside observer, then of the coalition {B, D}, and run both.",
-        "Run the coalition {B} and explain why it learns nothing about the sender.",
-        "Name the smallest coalition that could isolate E, and say why.",
+        "Derive why the outside observer cannot distinguish C from E before running code.",
+        "Use B and D’s known masks to reconstruct C’s input, then test the exact prediction.",
+        "Run the same program with B alone and explain why C and E remain connected.",
+        "Name the smallest coalition that isolates E and justify it from the key graph.",
       ],
       handIn:
-        "Submit your program, predictions, exported JSON, batch history and Wilson intervals, and a paragraph on why a DC-net’s anonymity set is a connected component, not the whole group.",
+        "Submit your Python programs, predictions, batch history and Wilson intervals, plus a paragraph explaining why the anonymity set is graph-dependent.",
       link: {
         href: "https://github.com/systemslibrarian/crypto-lab-dc-net/blob/main/docs/attack-challenge.md",
         label: "Instructor and student worksheet",
       },
     },
-    defaultTrials: 50,
-    maxTrials: 500,
+    defaultTrials: 100,
+    maxTrials: 1000,
+    pythonKit: {
+      href: "dc-net-python-kit.zip",
+      label: "Download the Python kit",
+    },
     exportFilename: "dc-net-sender-experiment.json",
   });
 }

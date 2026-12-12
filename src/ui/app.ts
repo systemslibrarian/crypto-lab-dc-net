@@ -5,7 +5,8 @@ import { initializeRound } from "./round";
 import type { DcNetUiModel } from "./types";
 import { initializeViews } from "./views";
 
-type PanelId = "round" | "views" | "collisions" | "disruption" | "reuse";
+export type PanelId =
+  "round" | "views" | "collisions" | "disruption" | "reuse" | "challenge";
 
 function mountStaticLesson(): void {
   const app = document.querySelector<HTMLDivElement>("#app");
@@ -24,6 +25,10 @@ function mountStaticLesson(): void {
           <p class="cl-hero-why-text">A DC-net can hide who sent a bit without hiding the bit itself. The same algebra also makes collisions ambiguous, disruption cheap, and mask reuse catastrophic.</p>
         </aside>
       </header>
+
+      <p class="challenge-callout">
+        <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
+      </p>
 
       <section class="orientation" aria-labelledby="orientation-heading">
         <p class="exhibit-number">Orientation</p>
@@ -49,6 +54,7 @@ function mountStaticLesson(): void {
           <button id="tab-collisions" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-collisions" data-panel="collisions" tabindex="-1"><span aria-hidden="true">03</span> Collision parity</button>
           <button id="tab-disruption" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-disruption" data-panel="disruption" tabindex="-1"><span aria-hidden="true">04</span> Disruption</button>
           <button id="tab-reuse" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-reuse" data-panel="reuse" tabindex="-1"><span aria-hidden="true">05</span> Reuse and disclosure</button>
+          <button id="tab-challenge" class="tab" type="button" role="tab" aria-selected="false" aria-controls="challenge" data-panel="challenge" tabindex="-1">Challenge</button>
         </div>
       </nav>
 
@@ -152,7 +158,7 @@ function mountStaticLesson(): void {
         <section class="commit-section" aria-labelledby="commit-heading">
           <h3 id="commit-heading">Commit before reveal</h3>
           <p>Every participant first commits to its contribution, then reveals it. Under SHA-256 collision and second-preimage resistance, this bounded teaching adaptation binds the committed byte and context before the other reveals; it does not stop a participant from choosing a dishonest byte beforehand. The 32-byte nonce raises the cost of exhaustively testing possible openings, but this lab claims no formal hiding theorem.</p>
-          <p class="limits-note"><strong>Comparison only:</strong> Dissent adds accountable group-messaging machinery, while Verdict uses verifiable contributions and zero-knowledge proofs. This hash commitment implements neither system and supplies no blame mechanism.</p>
+          <p class="limits-note"><strong>Comparison only:</strong> Dissent adds accountable group-messaging machinery, while Verdict defines verifiable DC-nets with eager, lazy and hybrid verification modes for detecting invalid contributions. This hash commitment implements none of those modes and supplies no blame mechanism.</p>
           <button id="commit-button" type="button" class="secondary">Run commit/reveal cases</button>
           <p id="commit-status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
           <div id="commit-output" class="output" data-stale="true" aria-live="polite"></div>
@@ -170,6 +176,8 @@ function mountStaticLesson(): void {
         <div id="reuse-output" class="output" data-stale="true" aria-live="polite"></div>
       </section>
 
+      <section id="challenge" class="act-panel" role="tabpanel" aria-labelledby="tab-challenge" tabindex="0" hidden></section>
+
       <section class="limits" aria-labelledby="limits-heading">
         <p class="exhibit-number">Assumptions and nonclaims</p>
         <h2 id="limits-heading">What this round does—and does not—establish</h2>
@@ -184,7 +192,7 @@ function mountStaticLesson(): void {
             <ul>
               <li><a href="https://ir.cwi.nl/pub/2438">Chaum, “The Dining Cryptographers Problem: Unconditional Sender and Recipient Untraceability” (Journal of Cryptology, 1988)</a>; <a href="https://doi.org/10.1007/BF00206326">DOI 10.1007/BF00206326</a>.</li>
               <li><a href="https://bford.info/pub/net/dissent-abs/">Dissent (ACM CCS 2010)</a> combines scheduled DC-net runs with accountable group-messaging machinery. That machinery is a comparison, not a property of this lab.</li>
-              <li><a href="https://www.usenix.org/conference/usenixsecurity13/technical-sessions/presentation/corrigan-gibbs">Verdict (USENIX Security 2013)</a> uses proactively verifiable DC-nets and zero-knowledge proofs to reject malformed contributions. This lab’s hash commitment supplies neither proof nor blame.</li>
+              <li><a href="https://www.usenix.org/conference/usenixsecurity13/technical-sessions/presentation/corrigan-gibbs">Verdict (USENIX Security 2013)</a> defines verifiable DC-nets with eager, lazy and hybrid verification modes for detecting invalid contributions. This lab’s hash commitment supplies none of those modes or their blame machinery.</li>
               <li><a href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final">FIPS 180-4, Secure Hash Standard</a> — SHA-256 used only for the bounded commitment comparison.</li>
               <li><a href="https://www.w3.org/TR/2017/REC-WebCryptoAPI-20170126/">W3C Web Cryptography API (2017 Recommendation)</a> — the concrete browser randomness and digest interface, not evidence of physical entropy or secure erasure.</li>
               <li><a href="https://systemslibrarian.github.io/crypto-lab-sphinx-mix/">Sphinx Mix</a> — traffic-model anonymity and mix-network packet formatting.</li>
@@ -195,13 +203,16 @@ function mountStaticLesson(): void {
         </details>
       </section>
     </main>
+    <section class="lecture-reading" id="lecture-reading" aria-labelledby="lecture-reading-title"></section>
     <footer class="scripture-footer">
       <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
     </footer>
   `;
 }
 
-function wireTabs(): void {
+function wireTabs(
+  onSelect?: (panel: PanelId) => void,
+): (panel: PanelId) => void {
   const tabs = Array.from(
     document.querySelectorAll<HTMLButtonElement>('[role="tab"][data-panel]'),
   );
@@ -212,10 +223,13 @@ function wireTabs(): void {
       tab.setAttribute("aria-selected", String(active));
       tab.tabIndex = active ? 0 : -1;
       const controlled = document.querySelector<HTMLElement>(
-        `#panel-${tab.dataset.panel ?? ""}`,
+        tab.dataset.panel === "challenge"
+          ? "#challenge"
+          : `#panel-${tab.dataset.panel ?? ""}`,
       );
       if (controlled) controlled.hidden = !active;
     }
+    onSelect?.(panel);
   };
 
   tabs.forEach((tab, index) => {
@@ -235,14 +249,19 @@ function wireTabs(): void {
       next.focus();
     });
   });
+  return select;
 }
 
-export function initializeApp(model: DcNetUiModel): void {
+export function initializeApp(
+  model: DcNetUiModel,
+  onSelect?: (panel: PanelId) => void,
+): (panel: PanelId) => void {
   mountStaticLesson();
-  wireTabs();
+  const select = wireTabs(onSelect);
   initializeRound(model);
   initializeViews(model);
   initializeCollisions(model);
   initializeDisruption(model);
   initializeReuse(model);
+  return select;
 }

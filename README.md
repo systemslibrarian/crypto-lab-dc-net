@@ -2,7 +2,7 @@
 
 ## What It Is
 
-DC-net is an executable lesson about the dining-cryptographers anonymous-broadcast protocol. Five participants share pairwise masks along a declared ring, publish one masked contribution each, and recover the XOR of their input messages without revealing which compatible participant supplied a lone nonzero message. The page computes every mask, contribution, aggregate, observer view, coalition view, collision, disruption, and mask-reuse result from the TypeScript implementation. An optional SHA-256 commit/reveal exercise is a separately labeled teaching adaptation for one narrow last-speaker problem; it is not a disruption-accountability protocol. This is a bounded browser model, not an anonymous messaging service.
+DC-net is an executable lesson about the dining-cryptographers anonymous-broadcast protocol. Five participants share pairwise masks along a declared ring, publish one masked contribution each, and recover the XOR of their input messages without revealing which compatible participant supplied a lone nonzero message. The page computes every mask, contribution, aggregate, observer view, coalition view, collision, disruption, and mask-reuse result from the TypeScript implementation. Its Challenge lets students write a Python sender-tracing attack and measure the result against the same oracle. An optional SHA-256 commit/reveal exercise is a separately labeled teaching adaptation for one narrow last-speaker problem; it is not a disruption-accountability protocol. This is a bounded browser model, not an anonymous messaging service.
 
 ### One DC-net round
 
@@ -41,6 +41,7 @@ A “possible sender” result always depends on the declared exactly-one-sender
 3. **Collision and disruption** contrasts zero, one, two, and three simultaneous senders; malformed encodings; a correctly shaped arbitrary contribution; and a missing participant.
 4. **Reuse and later disclosure** shows that reusing the same masks makes two public participant transcripts cancel to the XOR of that participant's two inputs, and that later disclosure of recorded-round masks can shrink or destroy past anonymity.
 5. **Commit before reveal** hashes a canonically encoded session, round, participant, membership, graph, contribution length, contribution, and fresh 32-byte nonce before reveals begin, then tests changed and withheld reveals without claiming accountability.
+6. **Challenge** runs a student-written Python distinguisher against outside-observer, isolating-coalition, and connected-path sender-anonymity games and reports success, signed advantage, and a Wilson interval from that run.
 
 ## When to Use It
 
@@ -72,7 +73,7 @@ See [SECURITY.md](SECURITY.md) and [docs/a-d-04-brief.md](docs/a-d-04-brief.md) 
 
 David Chaum's original construction uses one-time shared key bits for unconditional sender untraceability under its graph and observer assumptions, and discusses pseudorandom expansion as a computational alternative. The lesson keeps those cases distinct: its exhaustive finite model reasons about uniform one-use masks, while its interactive browser run uses Web Crypto randomness.
 
-Dissent and Verdict address operational problems beyond this lesson. Dissent combines scheduled DC-net runs with accountable group messaging machinery; Verdict uses proactively verifiable DC-nets and zero-knowledge proofs to reject malformed contributions before disruption. They are comparisons here, not implemented protocols or properties inherited by the SHA-256 commitment exercise.
+Dissent and Verdict address operational problems beyond this lesson. Dissent combines scheduled DC-net runs with accountable group messaging machinery. Verdict defines verifiable DC-nets with eager, lazy, and hybrid verification modes for detecting invalid contributions. They are comparisons here, not implemented protocols or properties inherited by the SHA-256 commitment exercise.
 
 Primary sources:
 
@@ -101,7 +102,7 @@ The application is a static browser lesson with no backend, accounts, network pe
 
 ## Build & Verify
 
-The unit suite covers graph validation, exact XOR cancellation, exhaustive small-graph transcript distributions, participant and coalition views, component parity, prior-preserving posteriors, collision parity, malformed and correctly shaped dishonest contributions, dropout, new-draw handling, exact full-assignment replay refusal, reuse, later disclosure, and commitment context/reveal failures. Browser claim tests independently parse and recompute learner-visible masks, broadcasts, aggregates, connected components, candidate sets, posteriors, and refusal states rather than trusting application labels.
+The 55-test TypeScript unit suite covers graph validation, exact XOR cancellation, exhaustive small-graph transcript distributions, participant and coalition views, component parity, prior-preserving posteriors, collision parity, malformed and correctly shaped dishonest contributions, dropout, new-draw handling, exact full-assignment replay refusal, reuse, later disclosure, commitment context/reveal failures, the Challenge contract, and Further reading data. Five independent Python tests reproduce the shared fixtures and game predictions. The 33 production-browser tests independently parse and recompute learner-visible claims, exercise the Python lifecycle and fail-closed paths, verify the reading section, and traverse accessibility states rather than trusting application labels.
 
 Accessibility checks traverse the honest and adversarial states, fail on axe violations or incomplete results, verify text and non-text contrast, keyboard and live-region behavior, reduced motion, dark-theme behavior under both operating-system preferences, and 320/380/390/768/1440-pixel reflow. The mutation runner starts from a clean committed baseline, requires each concrete source mutation to change the production bundle and fail its named owning assertion, restores the exact source bytes, and proves the restored assertion again.
 
@@ -110,6 +111,7 @@ npm run format:check
 npm run typecheck
 npm run lint
 npm run test:coverage
+npm run test:python
 npm run build
 npm audit --audit-level=high
 npx playwright install chromium
@@ -128,14 +130,24 @@ _One of the browser demos in the [Crypto Lab](https://crypto-lab.systemslibraria
 
 _"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31_
 
-## Attack Challenge
+## Challenge
 
-Students write their own sender-tracing attack in JavaScript, in the shared Crypto Lab student runner (`crypto-lab-hidden-bit`, pinned at a reviewed commit). Each game runs one DC-net round in which C or E sends, and the program sees what its coalition sees.
+Students write their own sender-tracing attack in Python in the shared Crypto Lab Challenge panel (`crypto-lab-hidden-bit`, pinned at an immutable reviewed commit). Python starts only on the first Run and executes in a dedicated worker with an external deadline. Each trial runs one fresh DC-net round in which C or E sends, and the program sees only what its selected coalition sees.
 
 - **Outside observer:** exactly 1/2, a coin flip.
 - **Coalition {B, D}:** both of C's masks are known, so the sender is named in every game.
 - **Coalition {B} (control):** C and E stay connected, so every program scores exactly 1/2.
 
-The game, the predictions and the checker's 9 tested mutations are in [docs/attack-challenge.md](docs/attack-challenge.md).
+The dependency-free home-practice kit contains the same oracle semantics, shared deterministic fixtures, starter, solution, and native runner. The game contract, independent predictions, and the checker's 9 tested per-condition mutations are in [docs/attack-challenge.md](docs/attack-challenge.md).
 
-The shared runner is a devDependency here, because this lab ships no runtime dependencies (`scripts/verify-build.mjs`); Vite bundles it at build time.
+The shared runner is a devDependency here, because this lab ships no runtime package dependencies (`scripts/verify-build.mjs`); Vite bundles the interface and self-hosted Pyodide assets at build time.
+
+## Further reading
+
+These are the primary papers the exhibits teach from or explicitly compare with, ordered by exhibit. The live page, Challenge notes, and this list render from or are checked against the same pinned data module.
+
+- **Fresh masks cancel; who remains possible; reuse and later disclosure.** David Chaum, “The dining cryptographers problem: Unconditional sender and recipient untraceability,” _Journal of Cryptology_ 1(1), 1988, pp. 65–75; [doi:10.1007/bf00206326](https://doi.org/10.1007/bf00206326). Library ID CL17461.
+- **Collision, disruption and accountability boundaries.** Jurjen Bos and Bert den Boer, “Detection of Disrupters in the DC Protocol,” _Lecture Notes in Computer Science_, 1990, pp. 320–327; [doi:10.1007/3-540-46885-4_33](https://doi.org/10.1007/3-540-46885-4_33). Library ID CL18823.
+- **Collision, disruption and accountability boundaries.** Philippe Golle and Ari Juels, “Dining Cryptographers Revisited,” _Lecture Notes in Computer Science_, 2004, pp. 456–473; [doi:10.1007/978-3-540-24676-3_27](https://doi.org/10.1007/978-3-540-24676-3_27). Library ID CL16358.
+- **Challenge and accountability comparison.** Henry Corrigan-Gibbs, David Isaac Wolinsky and Bryan Ford, “Proactively Accountable Anonymous Messaging in Verdict,” _22nd USENIX Security Symposium_, 2013, pp. 147–162; [official USENIX publication](https://www.usenix.org/conference/usenixsecurity13/technical-sessions/presentation/corrigan-gibbs) (no DOI). Library ID ARX-1209.4819v3.
+- **Collision and scheduling boundary.** Anna Krasnova, Moritz Neikes and Peter Schwabe, “Footprint Scheduling for Dining-Cryptographer Networks,” _Lecture Notes in Computer Science_, 2017, pp. 385–402; [doi:10.1007/978-3-662-54970-4_23](https://doi.org/10.1007/978-3-662-54970-4_23). Library ID EP2015-1213.

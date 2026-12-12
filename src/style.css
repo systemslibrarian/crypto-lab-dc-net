@@ -66,7 +66,8 @@ body {
 }
 
 main,
-footer {
+footer,
+.lecture-reading {
   width: min(78rem, calc(100% - 2rem));
   margin-inline: auto;
 }
@@ -143,6 +144,18 @@ footer {
 
 .cl-hero-why-text {
   margin: 0.4rem 0 0;
+}
+
+.challenge-callout {
+  margin: -0.25rem 0 1.5rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+}
+
+.challenge-callout a {
+  font-weight: 800;
 }
 
 .orientation {
@@ -876,8 +889,35 @@ summary {
   }
 }
 
-/* Student Attack Challenge: the runner reads --student-* tokens; map them onto this lab's palette. */
-#attack-challenge.student-workspace {
+/* Shared Challenge and Further reading mapped onto this lab's palette. */
+.lecture-reading {
+  margin-block: 2rem;
+  padding: 1.1rem 1.2rem 1.3rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--panel);
+}
+
+.lecture-reading h2 {
+  margin-top: 0;
+}
+
+.lecture-reading li + li {
+  margin-top: 0.9rem;
+}
+
+.reading-refs {
+  display: block;
+  color: var(--accent-bright);
+  font-weight: 800;
+}
+
+.reading-why {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+}
+
+#challenge.student-workspace {
   --student-bg: var(--background);
   --student-bg-raised: var(--panel);
   --student-surface: var(--panel);
@@ -904,14 +944,38 @@ summary {
   margin-top: 2rem;
   min-width: 0;
 }
-:where(#attack-challenge.student-workspace) button {
+:where(#challenge.student-workspace) button {
   width: auto;
   margin-top: 0;
 }
-#attack-challenge.student-workspace button {
+#challenge.student-workspace button {
   background-image: none;
 }
-#attack-challenge.student-workspace select {
+#challenge.student-workspace select {
   appearance: auto;
   background-image: none;
+}
+#challenge.student-workspace .student-result-icon {
+  background-color: var(--student-neutral-bg);
+  color: var(--student-text);
+}
+#challenge.student-workspace .student-result-icon[data-result="met"] {
+  background-color: var(--student-neutral-bg);
+  color: var(--student-ok);
+}
+#challenge.student-workspace .student-result-icon[data-result="missed"] {
+  background-color: var(--student-neutral-bg);
+  color: var(--student-warning);
+}
+#challenge.student-workspace
+  #student-state[data-tone="alarm"]
+  #student-state-icon {
+  background-color: var(--student-alarm-bg);
+  color: var(--student-alarm-ink);
+}
+#challenge.student-workspace
+  #student-state[data-tone="warning"]
+  #student-state-icon {
+  background-color: var(--student-warning-bg);
+  color: var(--student-warning);
 }

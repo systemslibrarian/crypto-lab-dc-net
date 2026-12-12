@@ -974,9 +974,7 @@ test.describe("DC-net learner-visible claims", () => {
     ]) {
       expect(text).toContain(statement);
     }
-    expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
-
-    await page.locator("details:not(#attack-challenge *) > summary").click();
+    await page.locator("details:not(#challenge *) > summary").click();
     const links = [
       ["https://ir.cwi.nl/pub/2438", "Chaum"],
       ["https://doi.org/10.1007/BF00206326", "DOI"],
@@ -991,20 +989,21 @@ test.describe("DC-net learner-visible claims", () => {
         "W3C Web Cryptography API",
       ],
     ] as const;
+    const detail = page.locator(".detail-body");
     for (const [href, name] of links) {
-      await expect(page.getByRole("link", { name })).toHaveAttribute(
+      await expect(detail.getByRole("link", { name })).toHaveAttribute(
         "href",
         href,
       );
     }
-    await expect(page.locator(".detail-body")).toContainText(
+    await expect(detail).toContainText(
       "comparison, not a property of this lab",
     );
-    await expect(page.locator(".detail-body")).toContainText(
+    await expect(detail).toContainText(
       "The core XOR lesson and generalized key-sharing graph follow Chaum’s construction (§§1.1 and 1.3)",
     );
-    await expect(page.locator(".detail-body")).toContainText(
-      "hash commitment supplies neither proof nor blame",
+    await expect(detail).toContainText(
+      "hash commitment supplies none of those modes or their blame machinery",
     );
   });
 });

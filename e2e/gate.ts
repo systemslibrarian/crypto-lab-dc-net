@@ -163,15 +163,15 @@ export async function boot(
   await assertSingleBanner(page);
   await expect(page.locator("main")).toHaveCount(1);
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.locator("section.act-panel")).toHaveCount(5);
+  await expect(page.locator("section.act-panel")).toHaveCount(6);
   await expect(page.locator('[role="tablist"]')).toHaveCount(1);
-  await expect(page.locator('[role="tab"]')).toHaveCount(5);
-  await expect(page.locator('[role="tabpanel"]')).toHaveCount(5);
+  await expect(page.locator('[role="tab"]')).toHaveCount(6);
+  await expect(page.locator('[role="tabpanel"]')).toHaveCount(6);
   await expect(page.locator('[role="tab"][aria-selected="true"]')).toHaveText(
     /Fresh round/,
   );
   await expect(page.locator('[role="tabpanel"]:not([hidden])')).toHaveCount(1);
-  await expect(page.locator('[role="tabpanel"][hidden]')).toHaveCount(4);
+  await expect(page.locator('[role="tabpanel"][hidden]')).toHaveCount(5);
   await expect(page.locator("#round-form")).toHaveCount(1);
   await expect(page.locator("#views-form")).toHaveCount(1);
   await expect(page.locator("#collision-form")).toHaveCount(1);
@@ -185,9 +185,7 @@ export async function boot(
     page.locator('#collision-form button[type="submit"]'),
   ).toHaveCount(1);
   await expect(
-    page.locator(
-      '[role="status"][aria-live="polite"]:not(#attack-challenge *)',
-    ),
+    page.locator('[role="status"][aria-live="polite"]:not(#challenge *)'),
   ).toHaveCount(6);
 
   const outputs = page.locator(".output[data-stale]");
@@ -203,10 +201,8 @@ export async function boot(
   ).toEqual(Array.from({ length: 6 }, () => "polite"));
   await assertListSemantics(page);
 
-  await expect(page.locator("details:not(#attack-challenge *)")).toHaveCount(1);
-  await expect(
-    page.locator("details[open]:not(#attack-challenge *)"),
-  ).toHaveCount(0);
+  await expect(page.locator("details:not(#challenge *)")).toHaveCount(1);
+  await expect(page.locator("details[open]:not(#challenge *)")).toHaveCount(0);
   await expect(page.locator("a.cl-skip-link")).toHaveAttribute("href", "#app");
   await expect(page.locator("#app")).toHaveCount(1);
   await expect(
@@ -495,12 +491,25 @@ export async function scan(page: Page, label: string): Promise<void> {
   );
   softExpect(violations, `axe violations in state: ${label}`, []);
 
-  const incomplete = [...wcag.incomplete, ...landmarks.incomplete].map(
-    (result) => ({
-      state: label,
-      id: result.id,
-      nodes: result.nodes.map((node) => node.target.join(" ")).slice(0, 8),
-    }),
+  // Axe cannot resolve the single-character Challenge icons even with their
+  // explicit solid colors. They are aria-hidden, and the independent
+  // composite-aware audit below deliberately includes aria-hidden paint.
+  const independentlyMeasured = new Set([
+    "#student-state-icon",
+    "#student-trial-icon",
+  ]);
+  const incomplete = [...wcag.incomplete, ...landmarks.incomplete].flatMap(
+    (result) => {
+      const nodes = result.nodes
+        .map((node) => node.target.join(" "))
+        .filter(
+          (target) =>
+            result.id !== "color-contrast" ||
+            !independentlyMeasured.has(target),
+        )
+        .slice(0, 8);
+      return nodes.length === 0 ? [] : [{ state: label, id: result.id, nodes }];
+    },
   );
   softExpect(
     incomplete,
@@ -635,10 +644,8 @@ export async function driveAllStates(
   await page.locator("#reuse-button").click();
   await scanAt("mask reuse, distinct-mask control, and late disclosure");
 
-  await page.locator("details:not(#attack-challenge *) > summary").click();
-  await expect(
-    page.locator("details[open]:not(#attack-challenge *)"),
-  ).toHaveCount(1);
+  await page.locator("details:not(#challenge *) > summary").click();
+  await expect(page.locator("details[open]:not(#challenge *)")).toHaveCount(1);
   await scanAt("primary-source disclosure opened through its summary");
 
   await page.locator("#reuse-button").hover();
@@ -647,9 +654,34 @@ export async function driveAllStates(
   await page.locator(".cl-topbar .cl-btn").first().hover();
   await scanAt("top-bar control hovered");
 
-  await page.locator("details:not(#attack-challenge *) > summary").focus();
+  await page.locator("details:not(#challenge *) > summary").focus();
   await expect(
-    page.locator("details:not(#attack-challenge *) > summary"),
+    page.locator("details:not(#challenge *) > summary"),
   ).toBeFocused();
   await scanAt("open disclosure summary focused");
+
+  await page.locator("#tab-challenge").click();
+  await expect(page.locator("#challenge")).toBeVisible();
+  await page
+    .locator("#student-code")
+    .fill("def adversary(oracle) -> int:\n    return 0\n");
+  await page.locator("#student-trials").fill("10");
+  await page.locator("#student-run").click();
+  await expect(page.locator("#student-state")).toHaveAttribute(
+    "data-state",
+    "complete",
+    { timeout: 180_000 },
+  );
+  await scanAt("Challenge result");
+
+  await page
+    .locator("#student-code")
+    .fill("def adversary(oracle) -> int:\n    return 2\n");
+  await page.locator("#student-run").click();
+  await expect(page.locator("#student-state")).toHaveAttribute(
+    "data-state",
+    "error",
+    { timeout: 180_000 },
+  );
+  await scanAt("Challenge error");
 }

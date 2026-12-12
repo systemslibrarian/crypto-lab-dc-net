@@ -1,5 +1,5 @@
 /**
- * Student Attack Challenge: every mutation below breaks the CHALLENGER or the
+ * Student Challenge: every mutation below breaks the CHALLENGER or the
  * CHECKER (never the display), and each must be caught by a named owning
  * assertion in an executed test. Syntax, import and unrelated runtime failures
  * do not count. Adapted from crypto-lab-nonce-collision's runner of the same

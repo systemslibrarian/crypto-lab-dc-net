@@ -1,5 +1,5 @@
 /**
- * Sender-anonymity challenge for the student Attack Challenge (IND game).
+ * Sender-anonymity game for the student Python Challenge.
  *
  * One honest participant, C or E, sends an 8-byte message in a DC-net round on
  * this lab's five-cycle A–B–C–D–E–A; which one is a fair coin. The program sees

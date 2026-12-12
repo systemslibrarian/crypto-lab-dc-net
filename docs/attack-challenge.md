@@ -1,8 +1,9 @@
-# Attack Challenge: who sent the message?
+# Challenge: who sent the message?
 
-Worksheet for instructors and students. The challenge is the **Attack Challenge**
-section at the end of the live page. It runs in the shared Crypto Lab student
-runner (`crypto-lab-hidden-bit`), pinned at a reviewed commit.
+Worksheet for instructors and students. The **Challenge** is the last tab on
+the live page. It runs Python in the shared Crypto Lab worker runner
+(`crypto-lab-hidden-bit`), pinned at an immutable reviewed commit. Download the
+kit from the panel to run the same game without a browser.
 
 ## The game
 
@@ -10,8 +11,11 @@ runner (`crypto-lab-hidden-bit`), pinned at a reviewed commit.
    A–B–C–D–E–A, with fresh pairwise masks.
 2. A fair coin picks the sender, C or E, of a random nonzero 8-byte message.
    Both worlds use the same masks; only the sender differs.
-3. The program sees every broadcast, the aggregate, and the masks its
-   coalition holds. It answers 0 for C or 1 for E.
+3. The program sees every broadcast, the aggregate, and only the masks its
+   coalition holds. `def adversary(oracle) -> int:` returns 0 for C or 1 for E.
+4. Repeated valid `oracle.view(None)` calls return the same immutable snapshot.
+   An invalid call fails the trial closed, even if student code catches the
+   exception.
 
 | Exercise  | Coalition | Honest components once it is removed |
 | --------- | --------- | ------------------------------------ |
@@ -21,8 +25,8 @@ runner (`crypto-lab-hidden-bit`), pinned at a reviewed commit.
 
 ## Predictions, worked out before the code
 
-The worked program unmasks any candidate whose every mask the coalition holds:
-input = broadcast XOR its masks.
+The worked Python program unmasks any candidate whose every mask the coalition
+holds: input = broadcast XOR its incident masks.
 
 | Exercise  | Predicted success                                                                                                       |
 | --------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -47,3 +51,14 @@ input = broadcast XOR its masks.
 `npm run test:student-mutations` applies 9 mutations to the challenger. Each
 must be caught by its named owning assertion. The evidence is in
 `docs/evidence/student-challenge-mutations.json` and in each CI run's artifact.
+
+## Further reading
+
+Read these sources in exhibit order. The live notes say what to look for in
+each one; the DOI metadata below was verified on 11 December 2026.
+
+- **Fresh masks, anonymity graph and one-use boundary.** David Chaum, “The dining cryptographers problem: Unconditional sender and recipient untraceability,” _Journal of Cryptology_ 1(1), 1988, pp. 65–75; [doi:10.1007/bf00206326](https://doi.org/10.1007/bf00206326). Library ID CL17461.
+- **Disrupter detection.** Jurjen Bos and Bert den Boer, “Detection of Disrupters in the DC Protocol,” _Lecture Notes in Computer Science_, 1990, pp. 320–327; [doi:10.1007/3-540-46885-4_33](https://doi.org/10.1007/3-540-46885-4_33). Library ID CL18823.
+- **Disruption resistance and accountability.** Philippe Golle and Ari Juels, “Dining Cryptographers Revisited,” _Lecture Notes in Computer Science_, 2004, pp. 456–473; [doi:10.1007/978-3-540-24676-3_27](https://doi.org/10.1007/978-3-540-24676-3_27). Library ID CL16358.
+- **Verifiable contributions comparison.** Henry Corrigan-Gibbs, David Isaac Wolinsky and Bryan Ford, “Proactively Accountable Anonymous Messaging in Verdict,” _22nd USENIX Security Symposium_, 2013, pp. 147–162; [official USEN publication](https://www.usenix.org/conference/usenixsecurity13/technical-sessions/presentation/corrigan-gibbs) (no DOI). Library ID ARX-1209.4819v3.
+- **Scheduling boundary.** Anna Krasnova, Moritz Neikes and Peter Schwabe, “Footprint Scheduling for Dining-Cryptographer Networks,” _Lecture Notes in Computer Science_, 2017, pp. 385–402; [doi:10.1007/978-3-662-54970-4_23](https://doi.org/10.1007/978-3-662-54970-4_23)
