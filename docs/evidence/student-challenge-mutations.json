@@ -1,33 +1,70 @@
 {
-  "recordedAt": "2026-12-07T23:17:31.513Z",
-  "baselinePassed": 7,
+  "recordedAt": "2026-12-12T04:44:20.656Z",
+  "baselinePassed": 8,
   "baselineBuildPassed": true,
+  "baselineBundle": {
+    "sha256": "75435b051a2956035d947a763a0fe6c41e252d2e9f7aacf1d8599d6e5f6ad800",
+    "entry": "assets/index-Y8MsR4bh.js",
+    "files": [
+      "assets/index-BU0e4Msg.css",
+      "assets/index-Y8MsR4bh.js",
+      "assets/runtime-D8xX52B0.js",
+      "assets/student-challenge-CrbdNxsJ.css",
+      "assets/student-challenge-Q_wa8shA.js",
+      "dc-net-python-kit.zip",
+      "index.html",
+      "pyodide/pyodide-lock.json",
+      "pyodide/pyodide.asm.mjs",
+      "pyodide/pyodide.asm.wasm",
+      "pyodide/pyodide.mjs",
+      "pyodide/python_stdlib.zip"
+    ]
+  },
   "validationCommand": "npm run build",
   "sources": {
-    "src/dcnet/sender-challenge.ts": "848eef35727af990b375b7c9deb19a060e072384a16169baef157ba6ea0e1b59"
+    "src/dcnet/sender-challenge.ts": "c2d470218ef1bfe4e4cb644d17cd91b69a7345e2eab365dc423e3da5cca41f0b"
   },
   "testsSha256": {
-    "src/dcnet/sender-challenge.test.ts": "394fa70b839980274c79d8439252954c890e2fcffda3fb0570c6ff013b6a004b"
+    "src/dcnet/sender-challenge.test.ts": "9d8ff13daa0ace3f81d67ee077c19fce412836b31003c2a0c75a8a4ad8256340"
   },
-  "runnerSha256": "39d5c09c6b42a4aeaf6ddf2e89ddbf5b662cc63eaefde85ffc4a263d77ff8118",
+  "runnerSha256": "529817e2f1c66161435a81afe335f2d86d4c8d92329974ad57635fc2252dfbc7",
   "sharedRunner": {
-    "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6",
-    "integrity": "sha512-w1iHeoynHD4Bjuyv01Vcgbtt3vgHykq8zE3jpe9Nfpyo1TNEHzctvEN3wl8muwrKHmoIIAz7GwNfJJpsvMW9gA=="
+    "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
+    "integrity": "sha512-5S1yDr3Xif6/Ps52uUXmHxkPPZN7HIDRRDOT/iXcAAL0mqEoVEHqjWgyUPlIXJ76ZjORxd5aqcA3pzFp/V/Ozg=="
   },
   "mutations": [
     {
       "name": "inverted scorer",
       "owner": "sender challenger runs a real DC-net round: the broadcasts XOR to the message, sent by the coin’s candidate",
       "failureMessages": [
-        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/dc-net-challenge-mutations-CWdHXe/src/dcnet/sender-challenge.test.ts:85:44\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected false to be true // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/dc-net-challenge-mutations-g0gyJX/src/dcnet/sender-challenge.test.ts:129:44\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
         "worked program names the sender in every game when the coalition isolates C"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "bundle": {
+        "sha256": "0a68e826b370c45f8dba9559ca5ff044a0d4ed0b0a27967ee6ba9b24d13046c1",
+        "entry": "assets/index-B4WuH2_v.js",
+        "files": [
+          "assets/index-B4WuH2_v.js",
+          "assets/index-BU0e4Msg.css",
+          "assets/runtime-BIcy7ePY.js",
+          "assets/student-challenge-C_QU9NvQ.js",
+          "assets/student-challenge-CrbdNxsJ.css",
+          "dc-net-python-kit.zip",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip"
+        ]
+      },
+      "bundleChanged": true,
       "mutatedSha256": {
-        "src/dcnet/sender-challenge.ts": "8ac77045ce13207dd0ac9d4ca68f9df98fd5b247b7ab7d3709c55c16c74cf24a"
+        "src/dcnet/sender-challenge.ts": "90db33296c7eeba5299574b9b0e2448e2ac0008185ec45ca90569c15756b386a"
       },
       "killed": true
     },
@@ -35,15 +72,35 @@
       "name": "reversed worlds",
       "owner": "sender challenger runs a real DC-net round: the broadcasts XOR to the message, sent by the coin’s candidate",
       "failureMessages": [
-        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/dc-net-challenge-mutations-CWdHXe/src/dcnet/sender-challenge.test.ts:84:38\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected false to be true // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/dc-net-challenge-mutations-g0gyJX/src/dcnet/sender-challenge.test.ts:128:38\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
+        "sender challenger reproduces the shared browser and Python fixtures",
         "worked program names the sender in every game when the coalition isolates C"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "bundle": {
+        "sha256": "80c39134216c38925299866bd1666a102e36b0ee46f253f2b34304fe90e5e97d",
+        "entry": "assets/index-DjiNmKcM.js",
+        "files": [
+          "assets/index-BU0e4Msg.css",
+          "assets/index-DjiNmKcM.js",
+          "assets/runtime-CutJVH-h.js",
+          "assets/student-challenge-CrbdNxsJ.css",
+          "assets/student-challenge-DvfPQ18U.js",
+          "dc-net-python-kit.zip",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip"
+        ]
+      },
+      "bundleChanged": true,
       "mutatedSha256": {
-        "src/dcnet/sender-challenge.ts": "34e737a8f4326ca5c4143557893a33c5bdb78567dffcde99b21096728970b93a"
+        "src/dcnet/sender-challenge.ts": "9f7e857fbe75d779a4ace2ab958fde5be1d0478cc0fcbd01be670600671d6d7a"
       },
       "killed": true
     },
@@ -51,13 +108,34 @@
       "name": "fixed coin",
       "owner": "sender challenger runs a real DC-net round: the broadcasts XOR to the message, sent by the coin’s candidate",
       "failureMessages": [
-        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/dc-net-challenge-mutations-CWdHXe/src/dcnet/sender-challenge.test.ts:84:38\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected false to be true // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/dc-net-challenge-mutations-g0gyJX/src/dcnet/sender-challenge.test.ts:128:38\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
-      "otherFailures": [],
+      "otherFailures": [
+        "sender challenger reproduces the shared browser and Python fixtures"
+      ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "bundle": {
+        "sha256": "4c16fe7e8e90ac27fab1ffd66f497feb689601721055b4d978339a0d12739a0e",
+        "entry": "assets/index-DJ2h_h3n.js",
+        "files": [
+          "assets/index-BU0e4Msg.css",
+          "assets/index-DJ2h_h3n.js",
+          "assets/runtime-D09Rj9WM.js",
+          "assets/student-challenge-CrbdNxsJ.css",
+          "assets/student-challenge-D_pu2OL6.js",
+          "dc-net-python-kit.zip",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip"
+        ]
+      },
+      "bundleChanged": true,
       "mutatedSha256": {
-        "src/dcnet/sender-challenge.ts": "3c4ca036aef9e046eceb9a081717c465862b3b12676737322638aa79fff9de6e"
+        "src/dcnet/sender-challenge.ts": "981843786c79bdbbf8070f277cc662bb4f208dc90f9b5a43b875f6ea266f069f"
       },
       "killed": true
     },
@@ -65,13 +143,34 @@
       "name": "worlds use different masks",
       "owner": "sender challenger gives both worlds the same view shape and the same masks",
       "failureMessages": [
-        "AssertionError: expected { AB: '391fa733ccf29a91', …(1) } to deeply equal { AB: '47c50fd53d472f23', …(1) }\n    at /tmp/dc-net-challenge-mutations-CWdHXe/src/dcnet/sender-challenge.test.ts:122:27\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected { AB: '391fa733ccf29a91', …(1) } to deeply equal { AB: '47c50fd53d472f23', …(1) }\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/dc-net-challenge-mutations-g0gyJX/src/dcnet/sender-challenge.test.ts:166:27\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
-      "otherFailures": [],
+      "otherFailures": [
+        "sender challenger reproduces the shared browser and Python fixtures"
+      ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "bundle": {
+        "sha256": "deda1af576d52fe0b080f8bae784eba050b214edb7e7c7f6b6a5b45760bb4e70",
+        "entry": "assets/index-BiOUH5sG.js",
+        "files": [
+          "assets/index-BU0e4Msg.css",
+          "assets/index-BiOUH5sG.js",
+          "assets/runtime-5pTKBeSV.js",
+          "assets/student-challenge-CY72ZLbJ.js",
+          "assets/student-challenge-CrbdNxsJ.css",
+          "dc-net-python-kit.zip",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip"
+        ]
+      },
+      "bundleChanged": true,
       "mutatedSha256": {
-        "src/dcnet/sender-challenge.ts": "767fe174478cd46cbd825cbaddb2bdf0690994670413a1b78272771c52c286fe"
+        "src/dcnet/sender-challenge.ts": "48b3b4884ffab140cb62ae7dd2f271b4adf39c904c8604cddedf5ac93ddfa994"
       },
       "killed": true
     },
@@ -79,16 +178,36 @@
       "name": "control coalition isolates C",
       "owner": "sender challenger reveals exactly the masks incident to the coalition",
       "failureMessages": [
-        "AssertionError: expected [ 'AB', 'BC', 'CD', 'DE' ] to deeply equal [ 'AB', 'BC' ]\n    at /tmp/dc-net-challenge-mutations-CWdHXe/src/dcnet/sender-challenge.test.ts:99:48\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected [ 'AB', 'BC', 'CD', 'DE' ] to deeply equal [ 'AB', 'BC' ]\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/dc-net-challenge-mutations-g0gyJX/src/dcnet/sender-challenge.test.ts:143:48\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
+        "sender challenger reproduces the shared browser and Python fixtures",
         "sender challenger isolates C exactly when the coalition disconnects it from E, per the lab’s own graph code",
         "worked program can unmask no one as an outsider or with B alone, so always answers 0"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "bundle": {
+        "sha256": "60a4283c7171b6de6bfdd7ce771fa847d73487d216a231002615326b3a26bbc0",
+        "entry": "assets/index-DkQ47_hN.js",
+        "files": [
+          "assets/index-BU0e4Msg.css",
+          "assets/index-DkQ47_hN.js",
+          "assets/runtime-B9ZvsN_k.js",
+          "assets/student-challenge-CrbdNxsJ.css",
+          "assets/student-challenge-v5ah4S97.js",
+          "dc-net-python-kit.zip",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip"
+        ]
+      },
+      "bundleChanged": true,
       "mutatedSha256": {
-        "src/dcnet/sender-challenge.ts": "c68555d713f55030c90f79addeba2b1d6705cca696d50b1db58a032fb45a58e0"
+        "src/dcnet/sender-challenge.ts": "ddf5cd71895ec76f3ff6264c56ee122ea35dde32c27f963f7316644c253134e2"
       },
       "killed": true
     },
@@ -96,17 +215,37 @@
       "name": "isolating coalition loses D",
       "owner": "sender challenger isolates C exactly when the coalition disconnects it from E, per the lab’s own graph code",
       "failureMessages": [
-        "AssertionError: expected true to be false // Object.is equality\n    at /tmp/dc-net-challenge-mutations-CWdHXe/src/dcnet/sender-challenge.test.ts:112:44\n    at file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run."
+        "AssertionError: expected true to be false // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/dc-net-challenge-mutations-g0gyJX/src/dcnet/sender-challenge.test.ts:156:44\n    at file:///Users/gmcas/repos/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///Users/gmcas/repos/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///Users/gmcas/repos/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/gmcas/"
       ],
       "otherFailures": [
+        "sender challenger reproduces the shared browser and Python fixtures",
         "sender challenger runs a real DC-net round: the broadcasts XOR to the message, sent by the coin’s candidate",
         "sender challenger reveals exactly the masks incident to the coalition",
         "worked program names the sender in every game when the coalition isolates C"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "bundle": {
+        "sha256": "83e05fa6c78bc1780d47d94a849a3c614277de66f77e82d5c2117b9ef60b23f3",
+        "entry": "assets/index-CcU4fUDt.js",
+        "files": [
+          "assets/index-BU0e4Msg.css",
+          "assets/index-CcU4fUDt.js",
+          "assets/runtime-C_3MJSb5.js",
+          "assets/student-challenge-CrbdNxsJ.css",
+          "assets/student-challenge-HHZzRsfA.js",
+          "dc-net-python-kit.zip",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip"
+        ]
+      },
+      "bundleChanged": true,
       "mutatedSha256": {
-        "src/dcnet/sender-challenge.ts": "6240c3b1f9675b949352367d2561d54e0aceb423fa0593ffeb0db406c6129640"
+        "src/dcnet/sender-challenge.ts": "ec2696043124aa4ef4cfb4979b26a9b0439f22a3fbd42a1397b3409cf47feb73"
       },
       "killed": true
     },
@@ -114,15 +253,35 @@
       "name": "zero payload allowed",
       "owner": "sender challenger runs a real DC-net round: the broadcasts XOR to the message, sent by the coin’s candidate",
       "failureMessages": [
-        "AssertionError: expected false to be true // Object.is equality\n    at /tmp/dc-net-challenge-mutations-CWdHXe/src/dcnet/sender-challenge.test.ts:78:40\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        "AssertionError: expected false to be true // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/dc-net-challenge-mutations-g0gyJX/src/dcnet/sender-challenge.test.ts:122:40\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-dc-net/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
       ],
       "otherFailures": [
+        "sender challenger reproduces the shared browser and Python fixtures",
         "worked program names the sender in every game when the coalition isolates C"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "bundle": {
+        "sha256": "ecbeb7cc783af331000793c51d43e0a6deb2e2e37ef396ab42367718f4703431",
+        "entry": "assets/index-CC5RcQlZ.js",
+        "files": [
+          "assets/index-BU0e4Msg.css",
+          "assets/index-CC5RcQlZ.js",
+          "assets/runtime-BIlPsBWx.js",
+          "assets/student-challenge-CdEq68yb.js",
+          "assets/student-challenge-CrbdNxsJ.css",
+          "dc-net-python-kit.zip",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip"
+        ]
+      },
+      "bundleChanged": true,
       "mutatedSha256": {
-        "src/dcnet/sender-challenge.ts": "dff9ef6e8b76e8b3e2e42ae6f76e005ce2ef97647ecf855d82c096a893db547b"
+        "src/dcnet/sender-challenge.ts": "0b56e37069bae07a62ad72eeacd3ddb1e8ed18a8563e5241c9bd858bf322b51e"
       },
       "killed": true
     },
@@ -130,13 +289,32 @@
       "name": "forgotten sticky failure",
       "owner": "sender challenger refuses malformed calls and answers, and closes after finish",
       "failureMessages": [
-        "Error: promise resolved \"{ coalition: [], …(5) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2179:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-dc-net/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-dc-net/node_modules/chai/index.js:1696:22)\n    at /tmp/dc-net-challenge-mutations-CWdHXe/src/dcnet/sender-challenge.test.ts:130:39\n    at process.processTicksAndRejections (n"
+        "Error: promise resolved \"{ coalition: [], …(5) }\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-dc-net/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2179:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-dc-net/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-dc-net/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/dc-net-challenge-mutations-g0gyJX/src/dcnet/sender-challenge.te"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "bundle": {
+        "sha256": "3b1272e0601b13b252585368964db99f69ff9c98d27a2c96e1413730f5962a56",
+        "entry": "assets/index-DTS1VMBB.js",
+        "files": [
+          "assets/index-BU0e4Msg.css",
+          "assets/index-DTS1VMBB.js",
+          "assets/runtime-B67sxoEM.js",
+          "assets/student-challenge-BxpycluE.js",
+          "assets/student-challenge-CrbdNxsJ.css",
+          "dc-net-python-kit.zip",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip"
+        ]
+      },
+      "bundleChanged": true,
       "mutatedSha256": {
-        "src/dcnet/sender-challenge.ts": "564665f753e0dd153818f798dbc96f1378a6a6022b8bb1f2edd6fa33b81a3d4e"
+        "src/dcnet/sender-challenge.ts": "c0bedbbec762312142e199493ea89e8270ee10ec32845ef1995b387bcbb23c68"
       },
       "killed": true
     },
@@ -144,18 +322,55 @@
       "name": "game stays open after finish",
       "owner": "sender challenger refuses malformed calls and answers, and closes after finish",
       "failureMessages": [
-        "Error: promise resolved \"{ coalition: [], …(5) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-dc-net/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2179:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-dc-net/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-dc-net/node_modules/chai/index.js:1696:22)\n    at /tmp/dc-net-challenge-mutations-CWdHXe/src/dcnet/sender-challenge.test.ts:139:40\n    at process.processTicksAndRejections (n"
+        "Error: promise resolved \"{ coalition: [], …(5) }\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-dc-net/node_modules/vitest/dist/chunks/index.DNcttN5a.js:2179:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-dc-net/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-dc-net/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/dc-net-challenge-mutations-g0gyJX/src/dcnet/sender-challenge.te"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "bundle": {
+        "sha256": "0cf610f9ef87cf9b7bc1ccdca6317f6cce1aec3f644a8f58850b8dfe3be99592",
+        "entry": "assets/index-BkAGAy6Y.js",
+        "files": [
+          "assets/index-BU0e4Msg.css",
+          "assets/index-BkAGAy6Y.js",
+          "assets/runtime-wbJsbTjL.js",
+          "assets/student-challenge-B-udPa3e.js",
+          "assets/student-challenge-CrbdNxsJ.css",
+          "dc-net-python-kit.zip",
+          "index.html",
+          "pyodide/pyodide-lock.json",
+          "pyodide/pyodide.asm.mjs",
+          "pyodide/pyodide.asm.wasm",
+          "pyodide/pyodide.mjs",
+          "pyodide/python_stdlib.zip"
+        ]
+      },
+      "bundleChanged": true,
       "mutatedSha256": {
-        "src/dcnet/sender-challenge.ts": "05d1345c49e82ebadf0d248b5cffe9d318c50daca28a5331947d65230d786998"
+        "src/dcnet/sender-challenge.ts": "c7288f703319c592fd18822256a7c58391bfdad70ef024b6dc7722018ff83532"
       },
       "killed": true
     }
   ],
-  "restoredPassed": 7,
+  "restoredPassed": 8,
   "restored": true,
-  "allKilled": true
+  "allKilled": true,
+  "restoredBundle": {
+    "sha256": "75435b051a2956035d947a763a0fe6c41e252d2e9f7aacf1d8599d6e5f6ad800",
+    "entry": "assets/index-Y8MsR4bh.js",
+    "files": [
+      "assets/index-BU0e4Msg.css",
+      "assets/index-Y8MsR4bh.js",
+      "assets/runtime-D8xX52B0.js",
+      "assets/student-challenge-CrbdNxsJ.css",
+      "assets/student-challenge-Q_wa8shA.js",
+      "dc-net-python-kit.zip",
+      "index.html",
+      "pyodide/pyodide-lock.json",
+      "pyodide/pyodide.asm.mjs",
+      "pyodide/pyodide.asm.wasm",
+      "pyodide/pyodide.mjs",
+      "pyodide/python_stdlib.zip"
+    ]
+  }
 }
