@@ -12,7 +12,9 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -118,6 +120,7 @@ const evidence = {
   recordedAt: new Date().toISOString(),
   baselinePassed: 0,
   baselineBuildPassed: false,
+  baselineBundle: undefined,
   validationCommand: "npm run build",
   sources: Object.fromEntries(
     Object.entries(originals).map(([file, text]) => [file, digest(text)]),
@@ -136,6 +139,35 @@ const evidence = {
   allKilled: false,
 };
 
+function productionBundle() {
+  const dist = join(temporary, "dist");
+  const files = [];
+  const walk = (directory) => {
+    for (const name of readdirSync(directory).sort()) {
+      const absolute = join(directory, name);
+      if (statSync(absolute).isDirectory()) walk(absolute);
+      else if (!name.endsWith(".map")) files.push(absolute);
+    }
+  };
+  walk(dist);
+  const bundleHash = createHash("sha256");
+  for (const file of files) {
+    bundleHash.update(file.slice(dist.length + 1));
+    bundleHash.update("\0");
+    bundleHash.update(readFileSync(file));
+    bundleHash.update("\0");
+  }
+  const entry = files
+    .map((file) => file.slice(dist.length + 1))
+    .find((file) => /^assets\/index-[A-Za-z0-9_-]+\.js$/.test(file));
+  if (!entry) throw new Error("Production build has no index-<hash>.js entry.");
+  return {
+    sha256: bundleHash.digest("hex"),
+    entry,
+    files: files.map((file) => file.slice(dist.length + 1)),
+  };
+}
+
 function requireBuild(label) {
   const result = spawnSync("npm", ["run", "build"], {
     cwd: temporary,
@@ -147,6 +179,7 @@ function requireBuild(label) {
     throw new Error(
       `${label} did not typecheck and build: ${result.error ?? result.stdout + result.stderr}`,
     );
+  return productionBundle();
 }
 
 function runTests() {
@@ -208,7 +241,7 @@ try {
     join(temporary, "node_modules"),
     "dir",
   );
-  requireBuild("Baseline");
+  evidence.baselineBundle = requireBuild("Baseline");
   evidence.baselineBuildPassed = true;
   const baseline = runTests();
   if (baseline.code !== 0 || baseline.report.numPassedTests < 1)
@@ -223,7 +256,10 @@ try {
         throw new Error(`Mutation anchor must occur exactly once: ${name}`);
       writeFileSync(join(temporary, file), current.replace(before, after));
     }
-    requireBuild(`Mutation ${name}`);
+    const mutatedBundle = requireBuild(`Mutation ${name}`);
+    if (mutatedBundle.sha256 === evidence.baselineBundle.sha256) {
+      throw new Error(`Mutation did not change the production bundle: ${name}`);
+    }
     const result = runTests();
     if (result.code === 0) throw new Error(`SURVIVED: ${name}`);
     const owner = result.failedAssertions.find((test) =>
@@ -250,6 +286,8 @@ try {
         .map((t) => t.name),
       typecheckPassed: true,
       buildPassed: true,
+      bundle: mutatedBundle,
+      bundleChanged: true,
       mutatedSha256: Object.fromEntries(
         edits.map(([file]) => [
           file,
@@ -261,17 +299,19 @@ try {
     console.info(`KILLED: ${name} (${owner.name}).`);
   }
   restoreAll();
-  requireBuild("Restoration");
+  const restoredBundle = requireBuild("Restoration");
   const restored = runTests();
   evidence.restoredPassed = restored.report.numPassedTests;
   evidence.restored =
     restored.code === 0 &&
     evidence.restoredPassed === evidence.baselinePassed &&
+    restoredBundle.sha256 === evidence.baselineBundle.sha256 &&
     Object.entries(originals).every(
       ([file, text]) =>
         digest(readFileSync(join(temporary, file), "utf8")) === digest(text) &&
         digest(readFileSync(join(root, file), "utf8")) === digest(text),
     );
+  evidence.restoredBundle = restoredBundle;
   if (!evidence.restored)
     throw new Error(
       "The restored tests or original source integrity check failed.",
