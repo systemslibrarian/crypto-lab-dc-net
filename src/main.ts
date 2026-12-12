@@ -1,6 +1,7 @@
 import "./style.css";
 
 import { readingSectionMarkup } from "./reading";
+import { mountSenderChallenge } from "./student-challenge";
 import { initializeApp, type PanelId } from "./ui/app";
 import { createUiModel } from "./ui/model-adapter";
 
@@ -10,9 +11,7 @@ function ensureChallenge(): void {
   challengeMounted = true;
   const panel = document.getElementById("challenge");
   if (!panel) throw new Error("Challenge panel is missing.");
-  void import("./student-challenge").then(({ mountSenderChallenge }) =>
-    mountSenderChallenge(panel),
-  );
+  mountSenderChallenge(panel);
 }
 
 const selectPanel = initializeApp(createUiModel(), (panel: PanelId) => {

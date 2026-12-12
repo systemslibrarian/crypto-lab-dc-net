@@ -61,6 +61,8 @@ test.describe("Python Challenge", () => {
     await expect(page.locator(".cl-hero + .challenge-callout a")).toHaveText(
       "🎯 Challenge — write your own attack in Python and measure it →",
     );
+    await page.locator(".challenge-callout a").click();
+    expect(await page.locator("#challenge h2").count()).toBe(1);
     for (const anchor of [
       "student-adversary",
       "attack-challenge",
