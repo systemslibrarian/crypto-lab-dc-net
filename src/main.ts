@@ -1,6 +1,5 @@
 import "./style.css";
 
-import { readingSectionMarkup } from "./reading";
 import { mountSenderChallenge } from "./student-challenge";
 import { initializeApp, type PanelId } from "./ui/app";
 import { createUiModel } from "./ui/model-adapter";
@@ -17,14 +16,6 @@ function ensureChallenge(): void {
 const selectPanel = initializeApp(createUiModel(), (panel: PanelId) => {
   if (panel === "challenge") ensureChallenge();
 });
-
-const reading = document.getElementById("lecture-reading");
-if (!reading) throw new Error("Further reading section is missing.");
-const readingDocument = new DOMParser().parseFromString(
-  `<body>${readingSectionMarkup()}</body>`,
-  "text/html",
-);
-reading.replaceChildren(...Array.from(readingDocument.body.childNodes));
 
 const challengeHashes = new Set([
   "#challenge",

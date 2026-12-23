@@ -66,8 +66,7 @@ body {
 }
 
 main,
-footer,
-.lecture-reading {
+.page-end {
   width: min(78rem, calc(100% - 2rem));
   margin-inline: auto;
 }
@@ -806,7 +805,7 @@ summary {
 
 @media (max-width: 520px) {
   main,
-  footer {
+  .page-end {
     width: min(100% - 1.2rem, 78rem);
   }
 
@@ -889,8 +888,8 @@ summary {
   }
 }
 
-/* Shared Challenge and Further reading mapped onto this lab's palette. */
-.lecture-reading {
+/* Further reading (generated from src/reading.json) mapped onto this lab's palette. */
+#further-reading {
   margin-block: 2rem;
   padding: 1.1rem 1.2rem 1.3rem;
   border: 1px solid var(--line);
@@ -898,25 +897,25 @@ summary {
   background: var(--panel);
 }
 
-.lecture-reading h2 {
+#further-reading h2 {
   margin-top: 0;
 }
 
-.lecture-reading li + li {
+#further-reading li + li {
   margin-top: 0.9rem;
 }
 
-.reading-refs {
-  display: block;
+.page-end a {
   color: var(--accent-bright);
-  font-weight: 800;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
 }
 
-.reading-why {
-  margin: 0.25rem 0 0;
-  color: var(--muted);
+.page-end a:hover {
+  color: #d5fff7;
 }
 
+/* The shared Challenge mapped onto this lab's palette. */
 #challenge.student-workspace {
   --student-bg: var(--background);
   --student-bg-raised: var(--panel);

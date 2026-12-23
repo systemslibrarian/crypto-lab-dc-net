@@ -1,119 +1,77 @@
 import {
-  readingEntries,
-  renderReadingSection,
   withReadingNotes,
   type ReadingData,
+  type ReadingPaper,
   type StudentExerciseCard,
 } from "crypto-lab-hidden-bit/experiments";
+import readingList from "./reading.json";
 
-/** Relevant library sections were read before these notes were written.
- * DOI metadata was verified on 11 December 2026. */
-export const READING_DATA = {
-  papers: {
-    chaum: {
-      doi: "10.1007/bf00206326",
-      cite: "David Chaum, “The dining cryptographers problem: Unconditional sender and recipient untraceability,” Journal of Cryptology 1(1), 1988, pp. 65–75",
-      short: "Chaum (Journal of Cryptology 1988)",
-      library: "CL17461",
-      checkedUtc: "2026-12-11",
+/** One record of src/reading.json, the page's Further reading list. That list
+ * is written into index.html and README.md by scripts/reading-sync.mjs
+ * (npm run reading:write). */
+export interface ReadingRecord {
+  readonly label: string;
+  readonly citation: string;
+  readonly doi: string | null;
+  readonly catalogId: string | null;
+  readonly checkedUtc: string;
+  readonly officialSource?: string;
+  readonly linkLabel?: string;
+  readonly noDoiReason?: string;
+  readonly note: string;
+}
+
+export const READING_LIST: readonly ReadingRecord[] = readingList;
+
+/** The Challenge card also points at papers from inside its own panel. It
+ * names each paper by its catalog id in the Further reading list, with the
+ * short name and the sentence the card shows. Relevant library sections were
+ * read before these notes were written. */
+const SHORT_NAMES: Readonly<Record<string, string>> = {
+  CL17461: "Chaum (Journal of Cryptology 1988)",
+  "ARX-1209.4819v3": "Corrigan-Gibbs, Wolinsky and Ford (USENIX Security 2013)",
+};
+
+export const EXHIBIT_NOTES = {
+  challenge: [
+    {
+      paper: "CL17461",
+      why: "Read how the key-sharing graph decides what a coalition can learn. Your measured result holds only for this five-person ring and this game with two possible senders.",
     },
-    bosDenBoer: {
-      doi: "10.1007/3-540-46885-4_33",
-      cite: "Jurjen Bos and Bert den Boer, “Detection of Disrupters in the DC Protocol,” Lecture Notes in Computer Science, 1990, pp. 320–327",
-      short: "Bos and den Boer (1990)",
-      library: "CL18823",
-      checkedUtc: "2026-12-11",
+    {
+      paper: "ARX-1209.4819v3",
+      why: "Verdict adds checks that catch participants who send bad data. This Challenge has no such checks; read Verdict only to compare.",
     },
-    golleJuels: {
-      doi: "10.1007/978-3-540-24676-3_27",
-      cite: "Philippe Golle and Ari Juels, “Dining Cryptographers Revisited,” Lecture Notes in Computer Science, 2004, pp. 456–473",
-      short: "Golle and Juels (2004)",
-      library: "CL16358",
-      checkedUtc: "2026-12-11",
-    },
-    verdict: {
-      url: "https://www.usenix.org/conference/usenixsecurity13/technical-sessions/presentation/corrigan-gibbs",
-      cite: "Henry Corrigan-Gibbs, David Isaac Wolinsky and Bryan Ford, “Proactively Accountable Anonymous Messaging in Verdict,” 22nd USENIX Security Symposium, 2013, pp. 147–162",
-      short: "Corrigan-Gibbs, Wolinsky and Ford (USENIX Security 2013)",
-      library: "ARX-1209.4819v3",
-      checkedUtc: "2026-12-11",
-    },
-    footprint: {
-      doi: "10.1007/978-3-662-54970-4_23",
-      cite: "Anna Krasnova, Moritz Neikes and Peter Schwabe, “Footprint Scheduling for Dining-Cryptographer Networks,” Lecture Notes in Computer Science, 2017, pp. 385–402",
-      short: "Krasnova, Neikes and Schwabe (2017)",
-      library: "EP2015-1213",
-      checkedUtc: "2026-12-11",
-    },
-  },
-  exhibits: {
-    "panel-round": [
-      {
-        paper: "chaum",
-        why: "Sections 1.1–1.4 give the pairwise-mask cancellation construction and state its sender-untraceability assumptions.",
-      },
-    ],
-    "panel-views": [
-      {
-        paper: "chaum",
-        why: "The generalized key-sharing graph explains why the compatible sender set depends on which honest participants remain connected.",
-      },
-    ],
-    "panel-disruption": [
-      {
-        paper: "bosDenBoer",
-        why: "The opening disruption discussion adds detection machinery beyond the basic anonymous-broadcast round shown here.",
-      },
-      {
-        paper: "golleJuels",
-        why: "The construction revisits disruption resistance and accountability; compare its added protocol work with this lab’s deliberately insufficient hash commitment.",
-      },
-      {
-        paper: "verdict",
-        why: "The early protocol checks and verification modes show why proactively verifiable contributions are not inherited by this basic DC-net model.",
-      },
-      {
-        paper: "footprint",
-        why: "The scheduling model addresses collision and slot assignment rather than changing the one-round XOR identity demonstrated here.",
-      },
-    ],
-    "panel-reuse": [
-      {
-        paper: "chaum",
-        why: "The one-time shared-key requirement is the boundary behind the lab’s mask-reuse and later-disclosure failures.",
-      },
-    ],
-    challenge: [
-      {
-        paper: "chaum",
-        why: "Read how the key-sharing graph decides what a coalition can learn. Your measured result holds only for this five-person ring and this game with two possible senders.",
-      },
-      {
-        paper: "verdict",
-        why: "Verdict adds checks that catch participants who send bad data. This Challenge has no such checks; read Verdict only to compare.",
-      },
-    ],
-  },
-  labels: {
-    "panel-round": "Fresh masks cancel",
-    "panel-views": "Who remains possible?",
-    "panel-disruption": "Collision, disruption and accountability boundaries",
-    "panel-reuse": "Reuse and later disclosure",
-    challenge: "Challenge",
-  },
-} as const satisfies ReadingData;
+  ],
+} as const;
+
+function paperFromList(catalogId: string): ReadingPaper {
+  const record = READING_LIST.find((entry) => entry.catalogId === catalogId);
+  const short = SHORT_NAMES[catalogId];
+  if (!record || !short)
+    throw new Error(
+      `An exhibit cites ${catalogId}, which is not in src/reading.json.`,
+    );
+  return {
+    ...(record.doi ? { doi: record.doi } : { url: record.officialSource }),
+    cite: record.citation.replace(/\.$/, ""),
+    short,
+    library: catalogId,
+    checkedUtc: record.checkedUtc,
+  };
+}
+
+const EXHIBIT_READING: ReadingData = {
+  papers: Object.fromEntries(
+    Object.keys(SHORT_NAMES).map((id) => [id, paperFromList(id)]),
+  ),
+  exhibits: EXHIBIT_NOTES,
+  labels: {},
+};
 
 export function withReading(
-  id: string,
+  id: keyof typeof EXHIBIT_NOTES,
   card: StudentExerciseCard,
 ): StudentExerciseCard {
-  return withReadingNotes(READING_DATA, id, card);
-}
-
-export function readingSectionMarkup(): string {
-  return renderReadingSection(READING_DATA);
-}
-
-export function readingSources() {
-  return readingEntries(READING_DATA);
+  return withReadingNotes(EXHIBIT_READING, id, card);
 }

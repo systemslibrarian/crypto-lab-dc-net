@@ -1,0 +1,61 @@
+[
+  {
+    "label": "Fresh masks cancel, Who remains possible?, Reuse and later disclosure, Challenge",
+    "citation": "David Chaum, “The dining cryptographers problem: Unconditional sender and recipient untraceability,” Journal of Cryptology 1(1), 1988, pp. 65–75.",
+    "doi": "10.1007/bf00206326",
+    "catalogId": "CL17461",
+    "checkedUtc": "2026-12-11",
+    "note": "Fresh masks cancel: Sections 1.1–1.4 give the pairwise-mask cancellation construction and state its sender-untraceability assumptions. Who remains possible?: The generalized key-sharing graph explains why the compatible sender set depends on which honest participants remain connected. Reuse and later disclosure: The one-time shared-key requirement is the boundary behind the lab’s mask-reuse and later-disclosure failures. Challenge: Read how the key-sharing graph decides what a coalition can learn. Your measured result holds only for this five-person ring and this game with two possible senders."
+  },
+  {
+    "label": "Collision, disruption and accountability boundaries",
+    "citation": "Jurjen Bos and Bert den Boer, “Detection of Disrupters in the DC Protocol,” Lecture Notes in Computer Science, 1990, pp. 320–327.",
+    "doi": "10.1007/3-540-46885-4_33",
+    "catalogId": "CL18823",
+    "checkedUtc": "2026-12-11",
+    "note": "Collision, disruption and accountability boundaries: The opening disruption discussion adds detection machinery beyond the basic anonymous-broadcast round shown here."
+  },
+  {
+    "label": "Collision, disruption and accountability boundaries",
+    "citation": "Philippe Golle and Ari Juels, “Dining Cryptographers Revisited,” Lecture Notes in Computer Science, 2004, pp. 456–473.",
+    "doi": "10.1007/978-3-540-24676-3_27",
+    "catalogId": "CL16358",
+    "checkedUtc": "2026-12-11",
+    "note": "Collision, disruption and accountability boundaries: The construction revisits disruption resistance and accountability; compare its added protocol work with this lab’s deliberately insufficient hash commitment."
+  },
+  {
+    "label": "Accountable DC-net messaging",
+    "citation": "Henry Corrigan-Gibbs and Bryan Ford, “Dissent: Accountable Anonymous Group Messaging,” Proceedings of the 17th ACM Conference on Computer and Communications Security, 2010, pp. 340–350.",
+    "doi": "10.1145/1866307.1866346",
+    "catalogId": "CL10418",
+    "checkedUtc": "2026-12-23",
+    "note": "Starts from the weakness that Exhibit 4 shows, that plain DC-nets leave a group open to denial of service by its own members, and builds pre-planned DC-net runs from a shuffled set of pseudorandom seeds so that such disruption can be traced to the member who caused it: the accountability that this lab’s commit-and-reveal step does not provide."
+  },
+  {
+    "label": "Collision, disruption and accountability boundaries, Challenge",
+    "citation": "Henry Corrigan-Gibbs, David Isaac Wolinsky and Bryan Ford, “Proactively Accountable Anonymous Messaging in Verdict,” 22nd USENIX Security Symposium, 2013, pp. 147–162.",
+    "doi": null,
+    "officialSource": "https://www.usenix.org/conference/usenixsecurity13/technical-sessions/presentation/corrigan-gibbs",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "USENIX Security papers are published open access on usenix.org and carry no DOI.",
+    "catalogId": "ARX-1209.4819v3",
+    "checkedUtc": "2026-12-11",
+    "note": "Collision, disruption and accountability boundaries: The early protocol checks and verification modes show why proactively verifiable contributions are not inherited by this basic DC-net model. Challenge: Verdict adds checks that catch participants who send bad data. This Challenge has no such checks; read Verdict only to compare."
+  },
+  {
+    "label": "Attacks on accountable DC-nets",
+    "citation": "Ewa Syta, Henry Corrigan-Gibbs, Shu-Chun Weng, David Isaac Wolinsky, Bryan Ford and Aaron Johnson, “Security Analysis of Accountable Anonymity in Dissent,” ACM Transactions on Information and System Security 17(1), 2014, pp. 1–35.",
+    "doi": "10.1145/2629621",
+    "catalogId": "CL19601",
+    "checkedUtc": "2026-12-23",
+    "note": "Explains why exposing a disruptive member without exposing honest ones is hard, since many forms of misbehavior are inherently undetectable, fixes several attacks on the original Dissent protocol, and proves what the hardened protocol guarantees; read it beside Exhibit 4, where a correctly shaped jam goes unidentified."
+  },
+  {
+    "label": "Collision, disruption and accountability boundaries",
+    "citation": "Anna Krasnova, Moritz Neikes and Peter Schwabe, “Footprint Scheduling for Dining-Cryptographer Networks,” Lecture Notes in Computer Science, 2017, pp. 385–402.",
+    "doi": "10.1007/978-3-662-54970-4_23",
+    "catalogId": "EP2015-1213",
+    "checkedUtc": "2026-12-11",
+    "note": "Collision, disruption and accountability boundaries: The scheduling model addresses collision and slot assignment rather than changing the one-round XOR identity demonstrated here."
+  }
+]

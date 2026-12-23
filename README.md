@@ -94,12 +94,6 @@ npm run dev
 
 The application is a static browser lesson with no backend, accounts, network peers, or persistent secrets.
 
-## Related Demos
-
-- [Sphinx Mix](https://systemslibrarian.github.io/crypto-lab-sphinx-mix/) executes packet construction and peeling under a different anonymity and traffic model.
-- [Blind Relay](https://systemslibrarian.github.io/crypto-lab-blind-relay/) separates source identity and HTTP content across operators rather than using a DC-net key graph.
-- [Silent Tally](https://systemslibrarian.github.io/crypto-lab-silent-tally/) privately aggregates Shamir-shared counts; its threshold and output goals are different from anonymous broadcast.
-
 ## Build & Verify
 
 The 65-test TypeScript unit suite covers graph validation, exact XOR cancellation, exhaustive small-graph transcript distributions, participant and coalition views, component parity, prior-preserving posteriors, collision parity, malformed and correctly shaped dishonest contributions, dropout, new-draw handling, exact full-assignment replay refusal, reuse, later disclosure, commitment context/reveal failures, the Challenge contract, the Python kit's copies of the page's starter, solution, helpers and refusal texts, and Further reading data; one of them runs the kit's own tests. 22 independent Python tests reproduce the shared fixtures and game predictions and check every rule of the kit. The 33 production-browser tests independently parse and recompute learner-visible claims, exercise the Python lifecycle and fail-closed paths, verify the reading section, and traverse accessibility states rather than trusting application labels.
@@ -144,10 +138,28 @@ The shared runner is a devDependency here, because this lab ships no runtime pac
 
 ## Further reading
 
-These are the primary papers the exhibits teach from or explicitly compare with, ordered by exhibit. The live page, Challenge notes, and this list render from or are checked against the same pinned data module.
+<!-- BEGIN GENERATED FURTHER READING -->
 
-- **Fresh masks cancel; who remains possible; reuse and later disclosure.** David Chaum, “The dining cryptographers problem: Unconditional sender and recipient untraceability,” _Journal of Cryptology_ 1(1), 1988, pp. 65–75; [doi:10.1007/bf00206326](https://doi.org/10.1007/bf00206326). Library ID CL17461.
-- **Collision, disruption and accountability boundaries.** Jurjen Bos and Bert den Boer, “Detection of Disrupters in the DC Protocol,” _Lecture Notes in Computer Science_, 1990, pp. 320–327; [doi:10.1007/3-540-46885-4_33](https://doi.org/10.1007/3-540-46885-4_33). Library ID CL18823.
-- **Collision, disruption and accountability boundaries.** Philippe Golle and Ari Juels, “Dining Cryptographers Revisited,” _Lecture Notes in Computer Science_, 2004, pp. 456–473; [doi:10.1007/978-3-540-24676-3_27](https://doi.org/10.1007/978-3-540-24676-3_27). Library ID CL16358.
-- **Challenge and accountability comparison.** Henry Corrigan-Gibbs, David Isaac Wolinsky and Bryan Ford, “Proactively Accountable Anonymous Messaging in Verdict,” _22nd USENIX Security Symposium_, 2013, pp. 147–162; [official USENIX publication](https://www.usenix.org/conference/usenixsecurity13/technical-sessions/presentation/corrigan-gibbs) (no DOI). Library ID ARX-1209.4819v3.
-- **Collision and scheduling boundary.** Anna Krasnova, Moritz Neikes and Peter Schwabe, “Footprint Scheduling for Dining-Cryptographer Networks,” _Lecture Notes in Computer Science_, 2017, pp. 385–402; [doi:10.1007/978-3-662-54970-4_23](https://doi.org/10.1007/978-3-662-54970-4_23). Library ID EP2015-1213.
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Fresh masks cancel, Who remains possible?, Reuse and later disclosure, Challenge.** David Chaum, “The dining cryptographers problem: Unconditional sender and recipient untraceability,” Journal of Cryptology 1(1), 1988, pp. 65–75. [doi:10.1007/bf00206326](https://doi.org/10.1007/bf00206326). Fresh masks cancel: Sections 1.1–1.4 give the pairwise-mask cancellation construction and state its sender-untraceability assumptions. Who remains possible?: The generalized key-sharing graph explains why the compatible sender set depends on which honest participants remain connected. Reuse and later disclosure: The one-time shared-key requirement is the boundary behind the lab’s mask-reuse and later-disclosure failures. Challenge: Read how the key-sharing graph decides what a coalition can learn. Your measured result holds only for this five-person ring and this game with two possible senders.
+- **Collision, disruption and accountability boundaries.** Jurjen Bos and Bert den Boer, “Detection of Disrupters in the DC Protocol,” Lecture Notes in Computer Science, 1990, pp. 320–327. [doi:10.1007/3-540-46885-4_33](https://doi.org/10.1007/3-540-46885-4_33). Collision, disruption and accountability boundaries: The opening disruption discussion adds detection machinery beyond the basic anonymous-broadcast round shown here.
+- **Collision, disruption and accountability boundaries.** Philippe Golle and Ari Juels, “Dining Cryptographers Revisited,” Lecture Notes in Computer Science, 2004, pp. 456–473. [doi:10.1007/978-3-540-24676-3_27](https://doi.org/10.1007/978-3-540-24676-3_27). Collision, disruption and accountability boundaries: The construction revisits disruption resistance and accountability; compare its added protocol work with this lab’s deliberately insufficient hash commitment.
+- **Accountable DC-net messaging.** Henry Corrigan-Gibbs and Bryan Ford, “Dissent: Accountable Anonymous Group Messaging,” Proceedings of the 17th ACM Conference on Computer and Communications Security, 2010, pp. 340–350. [doi:10.1145/1866307.1866346](https://doi.org/10.1145/1866307.1866346). Starts from the weakness that Exhibit 4 shows, that plain DC-nets leave a group open to denial of service by its own members, and builds pre-planned DC-net runs from a shuffled set of pseudorandom seeds so that such disruption can be traced to the member who caused it: the accountability that this lab’s commit-and-reveal step does not provide.
+- **Collision, disruption and accountability boundaries, Challenge.** Henry Corrigan-Gibbs, David Isaac Wolinsky and Bryan Ford, “Proactively Accountable Anonymous Messaging in Verdict,” 22nd USENIX Security Symposium, 2013, pp. 147–162. [Official source (no DOI)](https://www.usenix.org/conference/usenixsecurity13/technical-sessions/presentation/corrigan-gibbs). Collision, disruption and accountability boundaries: The early protocol checks and verification modes show why proactively verifiable contributions are not inherited by this basic DC-net model. Challenge: Verdict adds checks that catch participants who send bad data. This Challenge has no such checks; read Verdict only to compare.
+- **Attacks on accountable DC-nets.** Ewa Syta, Henry Corrigan-Gibbs, Shu-Chun Weng, David Isaac Wolinsky, Bryan Ford and Aaron Johnson, “Security Analysis of Accountable Anonymity in Dissent,” ACM Transactions on Information and System Security 17(1), 2014, pp. 1–35. [doi:10.1145/2629621](https://doi.org/10.1145/2629621). Explains why exposing a disruptive member without exposing honest ones is hard, since many forms of misbehavior are inherently undetectable, fixes several attacks on the original Dissent protocol, and proves what the hardened protocol guarantees; read it beside Exhibit 4, where a correctly shaped jam goes unidentified.
+- **Collision, disruption and accountability boundaries.** Anna Krasnova, Moritz Neikes and Peter Schwabe, “Footprint Scheduling for Dining-Cryptographer Networks,” Lecture Notes in Computer Science, 2017, pp. 385–402. [doi:10.1007/978-3-662-54970-4_23](https://doi.org/10.1007/978-3-662-54970-4_23). Collision, disruption and accountability boundaries: The scheduling model addresses collision and slot assignment rather than changing the one-round XOR identity demonstrated here.
+
+<!-- END GENERATED FURTHER READING -->
+
+The page and this list share `src/reading.json`; the Challenge card draws its two reading notes from the same records. Run `npm run reading:write` after editing it; `npm run build` runs `npm run reading:check` first.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Sphinx Mix](https://systemslibrarian.github.io/crypto-lab-sphinx-mix/)
+- [Blind Relay](https://systemslibrarian.github.io/crypto-lab-blind-relay/)
+- [Silent Tally](https://systemslibrarian.github.io/crypto-lab-silent-tally/)
+
+<!-- END GENERATED RELATED DEMOS -->
