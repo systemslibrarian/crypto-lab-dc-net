@@ -247,12 +247,15 @@
         run it.
       </p>
     </noscript>
-    <div id="app" tabindex="-1"></div>
-    <!-- The end of the page: Further reading and Related demos, written by scripts/reading-sync.mjs
+    <!-- The content column: <main> (drawn into #app by src/ui/app.ts), then Further reading,
+         Related demos and the verse, all with the same left and right edges. -->
+    <div class="page-column">
+      <div id="app" tabindex="-1"></div>
+      <!-- The end of the page: Further reading and Related demos, written by scripts/reading-sync.mjs
          (npm run reading:write) from src/reading.json and src/related.json, then the verse.
          Prettier leaves this block as written, so npm run reading:check and format:check agree. -->
-    <!-- prettier-ignore -->
-    <div class="page-end">
+      <!-- prettier-ignore -->
+      <div class="page-end">
     <!-- BEGIN GENERATED FURTHER READING -->
 
 <section id="further-reading" aria-labelledby="further-reading-title">
@@ -285,6 +288,7 @@
     <footer class="scripture-footer">
       <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
     </footer>
+    </div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

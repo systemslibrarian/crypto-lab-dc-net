@@ -15,7 +15,6 @@ function mountStaticLesson(): void {
     <main id="main-content" tabindex="-1">
       <header class="cl-hero" role="group">
         <div class="cl-hero-main">
-          <p class="eyebrow">ONE PUBLIC XOR, ONE HIDDEN SENDER</p>
           <h1 class="cl-hero-title">DC-net</h1>
           <p class="cl-hero-sub">Dining cryptographers · anonymous broadcast · XOR masks</p>
           <p class="cl-hero-desc">Give every neighboring pair one fresh shared mask, XOR each participant’s masks into one public contribution, and watch every mask cancel without naming the sender.</p>
@@ -43,18 +42,14 @@ function mountStaticLesson(): void {
         <p>The key graph below is a five-participant cycle: A–B–C–D–E–A. It says who shares a mask with whom; it is not a transport path. The default checked fixture gives D the byte <code>48</code> and everyone else <code>00</code>.</p>
       </section>
 
-      <aside class="scope-banner">
-        <strong>Bounded teaching model.</strong> The XOR mechanism and SHA-256 commitments execute in this browser. Information-theoretic anonymity is conditional on independent, uniformly random, secret, one-use pairwise masks. WebCrypto supplies a pseudorandom teaching stand-in, and every modeled role still runs in one JavaScript origin.
-      </aside>
-
       <nav class="act-nav" aria-label="DC-net exhibits">
-        <div class="tab-list" role="tablist" aria-label="DC-net exhibits">
-          <button id="tab-round" class="tab active" type="button" role="tab" aria-selected="true" aria-controls="panel-round" data-panel="round"><span aria-hidden="true">01</span> Fresh round</button>
-          <button id="tab-views" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-views" data-panel="views" tabindex="-1"><span aria-hidden="true">02</span> Who remains possible?</button>
-          <button id="tab-collisions" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-collisions" data-panel="collisions" tabindex="-1"><span aria-hidden="true">03</span> Collision parity</button>
-          <button id="tab-disruption" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-disruption" data-panel="disruption" tabindex="-1"><span aria-hidden="true">04</span> Disruption</button>
-          <button id="tab-reuse" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-reuse" data-panel="reuse" tabindex="-1"><span aria-hidden="true">05</span> Reuse and disclosure</button>
-          <button id="tab-challenge" class="tab" type="button" role="tab" aria-selected="false" aria-controls="challenge" data-panel="challenge" tabindex="-1">Challenge</button>
+        <div class="tab-list exhibit-strip" role="tablist" aria-label="DC-net exhibits">
+          <button id="tab-round" class="tab exhibit-strip-item active" type="button" role="tab" aria-selected="true" aria-controls="panel-round" data-panel="round"><span class="exhibit-strip-num" aria-hidden="true">01</span> Fresh round</button>
+          <button id="tab-views" class="tab exhibit-strip-item" type="button" role="tab" aria-selected="false" aria-controls="panel-views" data-panel="views" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">02</span> Who remains possible?</button>
+          <button id="tab-collisions" class="tab exhibit-strip-item" type="button" role="tab" aria-selected="false" aria-controls="panel-collisions" data-panel="collisions" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">03</span> Collision parity</button>
+          <button id="tab-disruption" class="tab exhibit-strip-item" type="button" role="tab" aria-selected="false" aria-controls="panel-disruption" data-panel="disruption" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">04</span> Disruption</button>
+          <button id="tab-reuse" class="tab exhibit-strip-item" type="button" role="tab" aria-selected="false" aria-controls="panel-reuse" data-panel="reuse" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">05</span> Reuse and disclosure</button>
+          <button id="tab-challenge" class="tab exhibit-strip-item" type="button" role="tab" aria-selected="false" aria-controls="challenge" data-panel="challenge" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">06</span> Challenge</button>
         </div>
       </nav>
 
@@ -178,6 +173,10 @@ function mountStaticLesson(): void {
 
       <section id="challenge" class="act-panel" role="tabpanel" aria-labelledby="tab-challenge" tabindex="0" hidden></section>
 
+      <aside class="scope-banner">
+        <strong>Bounded teaching model.</strong> The XOR mechanism and SHA-256 commitments execute in this browser. Information-theoretic anonymity is conditional on independent, uniformly random, secret, one-use pairwise masks. WebCrypto supplies a pseudorandom teaching stand-in, and every modeled role still runs in one JavaScript origin.
+      </aside>
+
       <section class="limits" aria-labelledby="limits-heading">
         <p class="exhibit-number">Assumptions and nonclaims</p>
         <h2 id="limits-heading">What this round does—and does not—establish</h2>
@@ -195,9 +194,6 @@ function mountStaticLesson(): void {
               <li><a href="https://www.usenix.org/conference/usenixsecurity13/technical-sessions/presentation/corrigan-gibbs">Verdict (USENIX Security 2013)</a> defines verifiable DC-nets with eager, lazy and hybrid verification modes for detecting invalid contributions. This lab’s hash commitment supplies none of those modes or their blame machinery.</li>
               <li><a href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final">FIPS 180-4, Secure Hash Standard</a> — SHA-256 used only for the bounded commitment comparison.</li>
               <li><a href="https://www.w3.org/TR/2017/REC-WebCryptoAPI-20170126/">W3C Web Cryptography API (2017 Recommendation)</a> — the concrete browser randomness and digest interface, not evidence of physical entropy or secure erasure.</li>
-              <li><a href="https://systemslibrarian.github.io/crypto-lab-sphinx-mix/">Sphinx Mix</a> — traffic-model anonymity and mix-network packet formatting.</li>
-              <li><a href="https://systemslibrarian.github.io/crypto-lab-blind-relay/">Blind Relay</a> — a different non-collusion boundary for source and content metadata.</li>
-              <li><a href="https://systemslibrarian.github.io/crypto-lab-silent-tally/">Silent Tally</a> — private aggregation rather than anonymous public broadcast.</li>
             </ul>
           </div>
         </details>
@@ -229,7 +225,15 @@ function wireTabs(
   };
 
   tabs.forEach((tab, index) => {
-    tab.addEventListener("click", () => select(tab.dataset.panel as PanelId));
+    tab.addEventListener("click", () => {
+      select(tab.dataset.panel as PanelId);
+      // A click shows the panel from its top, just under the site header (the
+      // panel's scroll-margin-top). Only on a click: arrow keys keep the
+      // focused tab in view, and the first load does not scroll at all.
+      document
+        .getElementById(tab.getAttribute("aria-controls") ?? "")
+        ?.scrollIntoView({ block: "start" });
+    });
     tab.addEventListener("keydown", (event) => {
       let target: number;
       if (event.key === "ArrowRight") target = (index + 1) % tabs.length;

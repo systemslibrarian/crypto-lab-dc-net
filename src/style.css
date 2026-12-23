@@ -65,26 +65,29 @@ body {
   outline-offset: 3px;
 }
 
-main,
-.page-end {
+/* The content column: <main> (inside #app), then Further reading, Related
+   demos and the verse share its left and right edges. */
+.page-column {
   width: min(78rem, calc(100% - 2rem));
   margin-inline: auto;
 }
 
 .cl-hero {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: clamp(1.25rem, 4vw, 3.5rem);
-  margin: clamp(1.5rem, 4vw, 3rem) 0 1.5rem;
+  gap: clamp(1rem, 4vw, 3rem);
+  margin: clamp(1rem, 3vw, 2rem) 0 1.5rem;
+  padding: 1.25rem 0 1.5rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .cl-hero-main {
-  flex: 1 1 38rem;
-  min-width: 0;
+  flex: 1 1 22rem;
+  min-width: min(100%, 20rem);
 }
 
-.eyebrow,
 .exhibit-number {
   margin: 0 0 0.35rem;
   color: var(--accent);
@@ -100,49 +103,53 @@ main,
 
 .cl-hero-title {
   margin: 0;
-  font-size: clamp(2.2rem, 7vw, 5.5rem);
-  font-weight: 780;
-  line-height: 0.95;
-  letter-spacing: -0.045em;
+  font-size: clamp(1.6rem, 3.8vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
 }
 
 .cl-hero-sub {
-  margin: 0.8rem 0 0;
-  color: var(--muted);
+  margin: 0.4rem 0 0;
+  color: var(--accent-bright);
   font:
-    750 clamp(0.85rem, 1.8vw, 1.05rem) ui-monospace,
+    750 clamp(0.9rem, 1.6vw, 1.05rem) ui-monospace,
     "SFMono-Regular",
     Menlo,
     Consolas,
     monospace;
+  letter-spacing: 0.01em;
 }
 
 .cl-hero-desc {
   max-width: 64ch;
-  margin: 1rem 0 0;
+  margin: 0.55rem 0 0;
   color: var(--muted);
-  font-size: clamp(1rem, 1.6vw, 1.12rem);
+  font-size: 1rem;
+  line-height: 1.5;
 }
 
 .cl-hero-why {
-  flex: 0 1 27rem;
-  padding: 1rem 1.15rem;
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--accent);
-  border-radius: 0.65rem;
+  flex: 0 1 min(40%, 26rem);
+  min-width: min(100%, 15rem);
+  padding: 0.85rem 1.05rem;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
   background: color-mix(in srgb, var(--accent) 7%, var(--panel));
 }
 
 .cl-hero-why-label {
   display: block;
   color: var(--accent);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.14em;
 }
 
 .cl-hero-why-text {
-  margin: 0.4rem 0 0;
+  margin: 0.35rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
 }
 
 .challenge-callout {
@@ -168,7 +175,7 @@ main,
 h2 {
   max-width: 28ch;
   margin: 0.2rem 0 0.8rem;
-  font-size: clamp(1.65rem, 4vw, 2.9rem);
+  font-size: clamp(1.5rem, 3.4vw, 2.2rem);
   line-height: 1.08;
   letter-spacing: -0.025em;
 }
@@ -211,54 +218,93 @@ p {
 }
 
 .scope-banner {
-  margin: 1rem 0 2rem;
+  margin: 2rem 0 0;
   padding: 1rem 1.2rem;
   border-left: 4px solid var(--warning);
   background: #2b2517;
   color: #fff4d9;
 }
 
-.act-nav {
-  position: sticky;
-  top: 62px;
-  z-index: 20;
-  margin-inline: calc(50% - 50vw);
-  padding-inline: max(1rem, calc((100vw - 78rem) / 2));
-  overflow-x: auto;
-  border-block: 1px solid var(--line);
-  background: var(--background);
-  scrollbar-color: var(--accent-dark) var(--background);
+/* The exhibit strip: the tab list, one row of equal cells on a desktop and two
+   columns on a phone. --strip-line is the cell boundary in the control-border
+   colour (5.8:1 on the page, 5.4:1 on a cell, 4.6:1 on a hovered cell). Each
+   cell draws its own top and left line as real borders (the non-text contrast
+   gate measures borders); the list draws the right and bottom edge. The cell
+   rules carry #app so they outrank the lab's #app button rule. */
+.exhibit-strip {
+  --strip-line: var(--control-border);
+  margin: 1.25rem 0;
 }
-
-.tab-list {
+.exhibit-strip[role="tablist"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  list-style: none;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+#app .exhibit-strip-item {
   display: flex;
-  width: max-content;
-  min-width: 100%;
-}
-
-#app .tab {
-  min-height: 52px;
-  padding: 0.65rem 1rem;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: 0.65rem 0.7rem;
   border: 0;
+  border-top: 1px solid var(--strip-line);
+  border-left: 1px solid var(--strip-line);
   border-bottom: 3px solid transparent;
   border-radius: 0;
-  background: transparent;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-#app .tab span {
-  margin-right: 0.3rem;
-  color: var(--accent);
-  font-family: ui-monospace, monospace;
-  font-size: 0.72rem;
-}
-
-#app .tab:hover,
-#app .tab.active {
-  border-bottom-color: var(--accent);
-  background: var(--panel-soft);
+  background: var(--panel);
   color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.exhibit-strip-num {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+#app .exhibit-strip-item:hover {
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+}
+#app .exhibit-strip-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+#app .exhibit-strip-item[aria-selected="true"] {
+  border-bottom-color: var(--accent);
+}
+.exhibit-strip-item[aria-selected="true"] .exhibit-strip-num {
+  color: var(--accent);
+}
+@media (max-width: 760px) {
+  .exhibit-strip[role="tablist"] {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip[role="tablist"]
+    > .exhibit-strip-item:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A tab click scrolls its panel's top to just under the sticky site header. */
+.act-panel {
+  scroll-margin-top: 5rem;
 }
 
 .act-panel,
@@ -767,12 +813,6 @@ summary {
   padding-top: 0.5rem;
 }
 
-.scripture-footer {
-  padding: 2rem 0 4rem;
-  color: var(--muted);
-  text-align: center;
-}
-
 .noscript {
   margin: 0;
   padding: 1rem;
@@ -781,31 +821,32 @@ summary {
   font-weight: 800;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 640px) {
   .cl-hero {
     flex-direction: column;
   }
 
-  .cl-hero-main,
+  .cl-hero-main {
+    min-width: 0;
+    flex-basis: auto;
+  }
+
   .cl-hero-why {
     width: 100%;
     flex-basis: auto;
   }
+}
 
+@media (max-width: 760px) {
   .control-panel,
   .graph-and-controls,
   .limits-grid {
     grid-template-columns: 1fr;
   }
-
-  .act-nav {
-    top: 60px;
-  }
 }
 
 @media (max-width: 520px) {
-  main,
-  .page-end {
+  .page-column {
     width: min(100% - 1.2rem, 78rem);
   }
 
@@ -819,23 +860,6 @@ summary {
   }
 
   .equation code {
-    white-space: normal;
-  }
-
-  .act-nav {
-    position: static;
-    overflow-x: visible;
-  }
-
-  .tab-list {
-    display: grid;
-    width: 100%;
-    min-width: 0;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  #app .tab {
-    width: 100%;
     white-space: normal;
   }
 
@@ -858,10 +882,6 @@ summary {
 }
 
 @media (max-width: 350px) {
-  .act-nav {
-    top: 58px;
-  }
-
   .node {
     width: 2.55rem;
     height: 2.55rem;
@@ -888,31 +908,91 @@ summary {
   }
 }
 
-/* Further reading (generated from src/reading.json) mapped onto this lab's palette. */
+/* The end of the page (audits/_MASTER-TEMPLATE.md 3.3): Further reading and
+   Related demos from scripts/reading-sync.mjs, then the verse, in the content
+   column. The shared CSS on this lab's palette: --line for --border, --panel
+   for --surface, --muted for --text-dim. */
+#further-reading,
+.related-demos,
+.scripture-footer {
+  box-sizing: border-box;
+}
 #further-reading {
-  margin-block: 2rem;
-  padding: 1.1rem 1.2rem 1.3rem;
+  margin: 2.5rem 0 1.5rem;
+  padding: 1.25rem 1.25rem 1rem;
   border: 1px solid var(--line);
-  border-radius: 0.8rem;
+  border-radius: 10px;
   background: var(--panel);
 }
-
-#further-reading h2 {
-  margin-top: 0;
+#further-reading h2,
+.related-demos h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.3rem;
+  line-height: 1.3;
 }
-
-#further-reading li + li {
-  margin-top: 0.9rem;
+#further-reading > p {
+  margin: 0 0 0.85rem;
+  color: var(--muted);
+  line-height: 1.55;
 }
-
-.page-end a {
+#further-reading ul {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+#further-reading li {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#further-reading a {
   color: var(--accent-bright);
   text-decoration-thickness: 0.08em;
   text-underline-offset: 0.18em;
 }
-
-.page-end a:hover {
+#further-reading a:hover {
   color: #d5fff7;
+}
+.related-demos {
+  margin: 0 0 1.5rem;
+}
+.related-demos ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.related-demos a {
+  display: inline-block;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.related-demos a:hover,
+.related-demos a:focus-visible {
+  border-color: var(--accent);
+  text-decoration: underline;
+}
+.scripture-footer {
+  margin: 0;
+  padding: 1.25rem 0 2.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  text-align: center;
+}
+.scripture-footer p {
+  max-width: none;
+  margin: 0.35rem 0;
+  line-height: 1.55;
+}
+@media (max-width: 480px) {
+  #further-reading {
+    padding: 1rem 0.9rem 0.85rem;
+  }
 }
 
 /* The shared Challenge mapped onto this lab's palette. */
