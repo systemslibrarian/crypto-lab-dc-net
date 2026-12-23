@@ -209,7 +209,11 @@ class Runner(unittest.TestCase):
         search = program(
             "import gc, sys\n"
             "for value in gc.get_objects():\n"
-            "    if type(value).__name__ == 'SenderGame' or (isinstance(value, dict) and {'_bit', '_payload', '_masks'} <= set(value)):\n"
+            # Look for the game itself: its class, or a dict whose fields have the game's types. A test on
+            # key names alone is not enough: on Python 3.14 gc also lists the table of interned names,
+            # which holds every name this search mentions.
+            "    if type(value).__name__ == 'SenderGame' or (isinstance(value, dict) and isinstance(value.get('_bit'), int)\n"
+            "            and isinstance(value.get('_payload'), bytes) and isinstance(value.get('_masks'), dict)):\n"
             "        raise RuntimeError('found the game')\n"
             "frame = sys._getframe()\n"
             "while frame is not None:\n"
@@ -219,9 +223,11 @@ class Runner(unittest.TestCase):
             "return 1"
         )
         self.assertTrue(play(search, SenderGame("observer", Draws(1))).won)
-        # The same search finds a game that does sit in the same process.
+        # The same search finds a game that does sit in the same process, and a dict of its fields.
         with self.assertRaisesRegex(RuntimeError, "found the game"):
             local(search)(create_game("observer"))
+        with self.assertRaisesRegex(RuntimeError, "found the game"):
+            local(search)(dict(vars(create_game("observer"))))
 
     def test_page_conversions(self):
         self.assertTrue(play(program("return True"), SenderGame("observer", Draws(1))).won)
