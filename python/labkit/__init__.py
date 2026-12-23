@@ -1,5 +1,5 @@
 """DC-net Challenge kit."""
 
-from .game import GameError, SenderGame, fixture_view
+from .game import GameError, Outcome, SenderGame, fixture_view
 
-__all__ = ["GameError", "SenderGame", "fixture_view"]
+__all__ = ["GameError", "Outcome", "SenderGame", "fixture_view"]

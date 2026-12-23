@@ -120,7 +120,7 @@ export async function createSenderChallenge(
     oracles: Object.freeze({
       view: async (arg: unknown) => {
         checkOpen();
-        if (arg !== null) return fail(new TypeError("Call view(null)."));
+        if (arg !== null) return fail(new TypeError("Call view(None)."));
         if (!viewed) {
           viewed = true;
           transcript.push({
@@ -141,7 +141,7 @@ export async function createSenderChallenge(
       return {
         won: guess === bit,
         title: guess === bit ? "Correct guess" : "Incorrect guess",
-        detail: `Your guess was ${guess}; the sender was ${CANDIDATES[bit]}.`,
+        detail: `Your guess was ${guess} (${CANDIDATES[guess]}); the sender was ${CANDIDATES[bit]}.`,
         queries: transcript.map((q) => ({ ...q })),
         distinguishing: { bit, guess },
         record: { construction: mode },

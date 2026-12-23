@@ -56,6 +56,22 @@ const owners = {
     "refuses malformed calls and answers, and closes after finish",
   "game stays open after finish":
     "refuses malformed calls and answers, and closes after finish",
+  "answer 2 accepted":
+    "refuses malformed calls and answers, and closes after finish",
+  "E's world gives D the message":
+    "keeps both worlds identical for the observer and for B alone, but not for B and D",
+  "view returned without a copy":
+    "returns the same view on every valid call, and a changed copy does not change the game",
+  "game randomness not from crypto":
+    "draws the coin, message and masks with crypto.getRandomValues in every fresh game",
+  "zero message kept": "draws the message again when it is all zero bytes",
+  "outcome names the guess as the sender":
+    "scores, explains and records each finished game",
+  "every view call recorded": "scores, explains and records each finished game",
+  "view() with no argument accepted":
+    "refuses every view argument except None, refuses an unknown construction, and closes on dispose",
+  "dispose keeps the game open":
+    "refuses every view argument except None, refuses an unknown construction, and closes on dispose",
 };
 
 /** [name, [[file, before, after], ...]] — each anchor must occur exactly once. */
@@ -111,6 +127,73 @@ const mutations = [
         C,
         'if (closed) throw new Error("This game is already closed.");',
         'if (closed && failure) throw new Error("This game is already closed.");',
+      ],
+    ],
+  ],
+  [
+    "answer 2 accepted",
+    [
+      [
+        C,
+        "if (raw !== 0 && raw !== 1)\n",
+        "if (raw !== 0 && raw !== 1 && raw !== 2)\n",
+      ],
+      [C, "    return raw;\n", "    return raw as 0 | 1;\n"],
+    ],
+  ],
+  [
+    "E's world gives D the message",
+    [
+      [
+        C,
+        "inputs: makeSingleSenderInputs(graph, CANDIDATES[1], payload),",
+        'inputs: makeSingleSenderInputs(graph, "D", payload),',
+      ],
+    ],
+  ],
+  [
+    "view returned without a copy",
+    [[C, "return structuredClone(view);", "return view;"]],
+  ],
+  [
+    "game randomness not from crypto",
+    [
+      [
+        C,
+        "randomBytes: (n) => crypto.getRandomValues(new Uint8Array(n)),",
+        "randomBytes: (n) => Uint8Array.from({ length: n }, () => Math.floor(Math.random() * 256)),",
+      ],
+    ],
+  ],
+  [
+    "zero message kept",
+    [[C, "if (!isZeroBytes(payload)) return payload;", "return payload;"]],
+  ],
+  [
+    "outcome names the guess as the sender",
+    [
+      [
+        C,
+        "the sender was ${CANDIDATES[bit]}",
+        "the sender was ${CANDIDATES[guess]}",
+      ],
+    ],
+  ],
+  [
+    "every view call recorded",
+    [[C, "if (!viewed) {", "if (viewed || !viewed) {"]],
+  ],
+  [
+    "view() with no argument accepted",
+    [[C, "if (arg !== null)", "if (arg !== null && !Array.isArray(arg))"]],
+  ],
+  [
+    "dispose keeps the game open",
+    [
+      [
+        C,
+        "dispose: () => {\n      closed = true;\n    },",
+        "dispose: () => {},",
       ],
     ],
   ],

@@ -86,11 +86,11 @@ export const READING_DATA = {
     challenge: [
       {
         paper: "chaum",
-        why: "The measured result concerns only the selected coalition’s view in the declared five-cycle and fair two-candidate game.",
+        why: "Read how the key-sharing graph decides what a coalition can learn. Your measured result holds only for this five-person ring and this game with two possible senders.",
       },
       {
         paper: "verdict",
-        why: "Use Verdict as a comparison for verifiable contributions, not as evidence that this Challenge supplies accountability or disruption prevention.",
+        why: "Verdict adds checks that catch participants who send bad data. This Challenge has no such checks; read Verdict only to compare.",
       },
     ],
   },

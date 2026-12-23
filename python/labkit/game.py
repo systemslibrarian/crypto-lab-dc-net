@@ -1,4 +1,8 @@
-"""Native mirror of the DC-net sender-anonymity distinguishing games."""
+"""Native mirror of the DC-net sender-anonymity games on the page.
+
+run_game.py keeps every game in its own process. Your program runs in a
+separate process and only gets an oracle with one method, view.
+"""
 
 import copy
 import secrets
@@ -24,9 +28,25 @@ COALITIONS = {
 CANDIDATES = ("C", "E")
 WIDTH = 8
 
+# The page's own refusal texts (src/dcnet/sender-challenge.ts).
+VIEW_MESSAGE = "Call view(None)."
+ANSWER_MESSAGE = "Return exactly 0 (C sent) or 1 (E sent)."
+CLOSED_MESSAGE = "This game is already closed."
+
 
 class GameError(Exception):
-    """A fail-closed game contract violation."""
+    """A broken rule. It ends the game, and the batch stops."""
+
+
+class Outcome:
+    """The result of one finished game, as the page shows it."""
+
+    def __init__(self, bit, guess):
+        self.bit = bit
+        self.guess = guess
+        self.won = guess == bit
+        self.title = "Correct guess" if self.won else "Incorrect guess"
+        self.detail = f"Your guess was {guess} ({CANDIDATES[guess]}); the sender was {CANDIDATES[bit]}."
 
 
 def _xor(*parts):
@@ -40,25 +60,26 @@ def _xor(*parts):
 
 
 class SenderGame:
-    """One fair-bit game with an immutable coalition view."""
+    """One fair-bit game with a fixed coalition view."""
 
     def __init__(self, mode="observer", random_bytes=None):
         if mode not in COALITIONS:
             raise GameError("Unknown construction.")
-        self.mode = mode
+        self._mode = mode
         self._random_bytes = random_bytes or secrets.token_bytes
-        self.bit = self._fresh(1)[0] & 1
-        self.payload = b""
-        while not any(self.payload):
-            self.payload = self._fresh(WIDTH)
-        self.masks = {name: self._fresh(WIDTH) for name in EDGE_NAMES}
-        sender = CANDIDATES[self.bit]
+        # The same order of draws as the page: coin, message, then the five masks.
+        self._bit = self._fresh(1)[0] & 1
+        self._payload = b""
+        while not any(self._payload):
+            self._payload = self._fresh(WIDTH)
+        self._masks = {name: self._fresh(WIDTH) for name in EDGE_NAMES}
+        sender = CANDIDATES[self._bit]
         inputs = {
-            participant: self.payload if participant == sender else bytes(WIDTH)
+            participant: self._payload if participant == sender else bytes(WIDTH)
             for participant in PARTICIPANTS
         }
         broadcasts = {
-            participant: _xor(inputs[participant], *(self.masks[edge] for edge in INCIDENT[participant]))
+            participant: _xor(inputs[participant], *(self._masks[edge] for edge in INCIDENT[participant]))
             for participant in PARTICIPANTS
         }
         coalition = COALITIONS[mode]
@@ -72,7 +93,7 @@ class SenderGame:
             "candidates": list(CANDIDATES),
             "edges": {participant: list(INCIDENT[participant]) for participant in PARTICIPANTS},
             "broadcasts": {participant: value.hex() for participant, value in broadcasts.items()},
-            "knownMasks": {name: self.masks[name].hex() for name in EDGE_NAMES if name in known},
+            "knownMasks": {name: self._masks[name].hex() for name in EDGE_NAMES if name in known},
             "aggregate": _xor(*(broadcasts[participant] for participant in PARTICIPANTS)).hex(),
         }
         self._closed = False
@@ -93,20 +114,22 @@ class SenderGame:
         if self._failure is not None:
             raise self._failure
         if self._closed:
-            raise GameError("This game is already closed.")
+            raise GameError(CLOSED_MESSAGE)
 
     def view(self, argument):
+        """view(None) -> dict: the coalition's view. Every call returns the same data."""
         self._check_open()
         if argument is not None:
-            self._fail(GameError("Call view(None)."))
+            self._fail(GameError(VIEW_MESSAGE))
         return copy.deepcopy(self._view)
 
     def finish(self, answer):
+        """Score the answer once: 0 means C sent, 1 means E sent."""
         self._check_open()
         if type(answer) is not int or answer not in (0, 1):
-            self._fail(GameError("Return exactly 0 (C sent) or 1 (E sent)."))
+            self._fail(GameError(ANSWER_MESSAGE))
         self._closed = True
-        return answer == self.bit
+        return Outcome(self._bit, answer)
 
 
 class _FixtureBytes:

@@ -102,7 +102,7 @@ The application is a static browser lesson with no backend, accounts, network pe
 
 ## Build & Verify
 
-The 55-test TypeScript unit suite covers graph validation, exact XOR cancellation, exhaustive small-graph transcript distributions, participant and coalition views, component parity, prior-preserving posteriors, collision parity, malformed and correctly shaped dishonest contributions, dropout, new-draw handling, exact full-assignment replay refusal, reuse, later disclosure, commitment context/reveal failures, the Challenge contract, and Further reading data. Five independent Python tests reproduce the shared fixtures and game predictions. The 33 production-browser tests independently parse and recompute learner-visible claims, exercise the Python lifecycle and fail-closed paths, verify the reading section, and traverse accessibility states rather than trusting application labels.
+The 65-test TypeScript unit suite covers graph validation, exact XOR cancellation, exhaustive small-graph transcript distributions, participant and coalition views, component parity, prior-preserving posteriors, collision parity, malformed and correctly shaped dishonest contributions, dropout, new-draw handling, exact full-assignment replay refusal, reuse, later disclosure, commitment context/reveal failures, the Challenge contract, the Python kit's copies of the page's starter, solution, helpers and refusal texts, and Further reading data; one of them runs the kit's own tests. 22 independent Python tests reproduce the shared fixtures and game predictions and check every rule of the kit. The 33 production-browser tests independently parse and recompute learner-visible claims, exercise the Python lifecycle and fail-closed paths, verify the reading section, and traverse accessibility states rather than trusting application labels.
 
 Accessibility checks traverse the honest and adversarial states, fail on axe violations or incomplete results, verify text and non-text contrast, keyboard and live-region behavior, reduced motion, dark-theme behavior under both operating-system preferences, and 320/380/390/768/1440-pixel reflow. The mutation runner starts from a clean committed baseline, requires each concrete source mutation to change the production bundle and fail its named owning assertion, restores the exact source bytes, and proves the restored assertion again.
 
@@ -132,13 +132,13 @@ _"So whether you eat or drink or whatever you do, do it all for the glory of God
 
 ## Challenge
 
-Students write their own sender-tracing attack in Python in the shared Crypto Lab Challenge panel (`crypto-lab-hidden-bit`, pinned at an immutable reviewed commit). Python starts only on the first Run and executes in a dedicated worker with an external deadline. Each trial runs one fresh DC-net round in which C or E sends, and the program sees only what its selected coalition sees.
+Students write their own sender-tracing attack in Python in the shared Crypto Lab Challenge panel (`crypto-lab-hidden-bit`, pinned at an immutable reviewed commit). Python starts only on the first Run and runs in a separate worker, with a limit of 4 seconds per game. Each game runs one new DC-net round in which C or E sends a new nonzero 8-byte message. The program calls `oracle.view(None)`, sees every broadcast but only the masks that its coalition knows, and returns 0 for C or 1 for E. A guess is correct when it names the real sender; the panel reports the success rate, the signed advantage and its Wilson interval.
 
-- **Outside observer:** exactly 1/2, a coin flip.
-- **Coalition {B, D}:** both of C's masks are known, so the sender is named in every game.
-- **Coalition {B} (control):** C and E stay connected, so every program scores exactly 1/2.
+- **Outside observer:** success rate exactly 1/2 for every program, a coin flip.
+- **Coalition {B, D}:** both of C's masks are known, so the worked program names the sender in every game.
+- **Coalition {B} (control):** C and E stay connected, so every program has a success rate of exactly 1/2. A finite run lands near 1/2.
 
-The dependency-free home-practice kit contains the same oracle semantics, shared deterministic fixtures, starter, solution, and native runner. The game contract, independent predictions, and the checker's 9 tested per-condition mutations are in [docs/attack-challenge.md](docs/attack-challenge.md).
+The dependency-free Python kit (download it from the panel) plays the same games with the same rules, refusals and limits. Its `run_game.py` runs the student program in a separate Python process, so the program gets an oracle with `view` and nothing else. The kit also holds the page's starter and worked solution, the shared fixtures, and its tests. The game contract, independent predictions, and the checker's 18 tested per-condition mutations are in [docs/attack-challenge.md](docs/attack-challenge.md).
 
 The shared runner is a devDependency here, because this lab ships no runtime package dependencies (`scripts/verify-build.mjs`); Vite bundles the interface and self-hosted Pyodide assets at build time.
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
@@ -36,6 +36,25 @@ function withBit(bit: 0 | 1, seed = 1): SenderPlatform {
         return Uint8Array.of(bit);
       }
       return rest.randomBytes(n);
+    },
+  };
+}
+/** Fixed draws in the game's order: coin, message, then masks AB, BC, CD, DE, EA. */
+const PAYLOAD = Uint8Array.from([1, 2, 3, 4, 5, 6, 7, 8]);
+const MASKS = [0, 1, 2, 3, 4].map((edge) =>
+  Uint8Array.from({ length: 8 }, (_, index) => 16 * edge + index),
+);
+function draws(
+  first: readonly Uint8Array[],
+  masks: readonly Uint8Array[] = MASKS,
+): SenderPlatform {
+  const queue = [...first, ...masks];
+  return {
+    randomBytes: (n) => {
+      const next = queue.shift();
+      if (!next || next.length !== n)
+        throw new Error(`unexpected draw of ${n} bytes`);
+      return next;
     },
   };
 }
@@ -170,8 +189,8 @@ describe("sender challenger", () => {
 
   it("refuses malformed calls and answers, and closes after finish", async () => {
     const g = await createSenderChallenge("observer", seeded(4));
-    await expect(g.oracles.view(1)).rejects.toThrow("Call view(null).");
-    await expect(g.oracles.view(null)).rejects.toThrow("Call view(null).");
+    await expect(g.oracles.view(1)).rejects.toThrow("Call view(None).");
+    await expect(g.oracles.view(null)).rejects.toThrow("Call view(None).");
     for (const bad of [2, "0", null]) {
       const g2 = await createSenderChallenge("observer", seeded(5));
       expect(() => g2.parseResult(bad)).toThrow(
@@ -181,6 +200,131 @@ describe("sender challenger", () => {
     const g3 = await createSenderChallenge("observer", seeded(6));
     await g3.finish(0);
     await expect(g3.oracles.view(null)).rejects.toThrow(
+      "This game is already closed.",
+    );
+  });
+});
+
+describe("sender challenger rules", () => {
+  it("keeps both worlds identical for the observer and for B alone, but not for B and D", async () => {
+    // Changing CD and DE by the message turns "C sent" into "E sent" with the
+    // same broadcasts. The change is a one-to-one map of the five masks, so
+    // the two worlds' views have the same distribution unless a changed mask
+    // is known.
+    const stream = seeded(12);
+    for (let trial = 0; trial < 20; trial++) {
+      const payload = stream.randomBytes(8);
+      payload[0] |= 1;
+      const masks = [0, 1, 2, 3, 4].map(() => stream.randomBytes(8));
+      const shifted = [
+        masks[0]!,
+        masks[1]!,
+        xorBytes(masks[2]!, payload),
+        xorBytes(masks[3]!, payload),
+        masks[4]!,
+      ];
+      const view = async (
+        mode: CoalitionMode,
+        bit: 0 | 1,
+        used: Uint8Array[],
+      ) =>
+        (
+          await createSenderChallenge(
+            mode,
+            draws([Uint8Array.of(bit), payload], used),
+          )
+        ).oracles.view(null);
+      for (const mode of ["observer", "path"] as const) {
+        expect(await view(mode, 1, shifted), mode).toEqual(
+          await view(mode, 0, masks),
+        );
+      }
+      const c = (await view("isolating", 0, masks)) as View;
+      const e = (await view("isolating", 1, shifted)) as View;
+      expect(e.broadcasts).toEqual(c.broadcasts);
+      expect(e.knownMasks).not.toEqual(c.knownMasks);
+    }
+  });
+
+  it("returns the same view on every valid call, and a changed copy does not change the game", async () => {
+    const game = await createSenderChallenge("isolating", seeded(8));
+    const first = (await game.oracles.view(null)) as View;
+    const kept = structuredClone(first);
+    first.knownMasks = {};
+    first.broadcasts.C = "00".repeat(8);
+    expect(await game.oracles.view(null)).toEqual(kept);
+  });
+
+  it("draws the coin, message and masks with crypto.getRandomValues in every fresh game", async () => {
+    const spy = vi.spyOn(globalThis.crypto, "getRandomValues");
+    try {
+      const bits = new Set<number>();
+      const messages = new Set<string>();
+      for (let game = 0; game < 64; game++) {
+        spy.mockClear();
+        const challenge = await createSenderChallenge("observer");
+        expect(spy.mock.calls.length).toBeGreaterThanOrEqual(7);
+        messages.add(((await challenge.oracles.view(null)) as View).aggregate);
+        bits.add((await challenge.finish(0)).distinguishing!.bit);
+      }
+      expect([...bits].sort()).toEqual([0, 1]);
+      expect(messages.size).toBe(64);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("draws the message again when it is all zero bytes", async () => {
+    const game = await createSenderChallenge(
+      "observer",
+      draws([Uint8Array.of(0), new Uint8Array(8), PAYLOAD]),
+    );
+    expect(((await game.oracles.view(null)) as View).aggregate).toBe(
+      "0102030405060708",
+    );
+  });
+
+  it("scores, explains and records each finished game", async () => {
+    for (const bit of [0, 1] as const) {
+      for (const guess of [0, 1] as const) {
+        const game = await createSenderChallenge("isolating", withBit(bit, 9));
+        await game.oracles.view(null);
+        await game.oracles.view(null);
+        const outcome = await game.finish(guess);
+        expect(outcome.won).toBe(guess === bit);
+        expect(outcome.title).toBe(
+          guess === bit ? "Correct guess" : "Incorrect guess",
+        );
+        expect(outcome.detail).toBe(
+          `Your guess was ${guess} (${"CE"[guess]}); the sender was ${"CE"[bit]}.`,
+        );
+        expect(outcome.distinguishing).toEqual({ bit, guess });
+        expect(outcome.record).toEqual({ construction: "isolating" });
+        expect(outcome.queries).toEqual([
+          { method: "view", input: "coalition B, D", output: "4 masks known" },
+        ]);
+      }
+    }
+    const observer = await createSenderChallenge("observer", seeded(13));
+    await observer.oracles.view(null);
+    expect((await observer.finish(0)).queries).toEqual([
+      { method: "view", input: "observer", output: "0 masks known" },
+    ]);
+  });
+
+  it("refuses every view argument except None, refuses an unknown construction, and closes on dispose", async () => {
+    for (const bad of [1, 0, false, undefined, [], [null], "null", {}]) {
+      const game = await createSenderChallenge("observer", seeded(10));
+      await expect(game.oracles.view(bad)).rejects.toThrow("Call view(None).");
+      await expect(game.oracles.view(null)).rejects.toThrow("Call view(None).");
+      expect(() => game.parseResult(0)).toThrow("Call view(None).");
+    }
+    await expect(
+      createSenderChallenge("everyone" as CoalitionMode),
+    ).rejects.toThrow("Unknown construction.");
+    const game = await createSenderChallenge("observer", seeded(11));
+    game.dispose!();
+    await expect(game.oracles.view(null)).rejects.toThrow(
       "This game is already closed.",
     );
   });

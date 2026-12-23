@@ -11,35 +11,42 @@ import { withReading } from "./reading";
 
 export const PYTHON_UNMASK_ATTACK = `def adversary(oracle) -> int:
     view = oracle.view(None)
-    for index, who in enumerate(view["candidates"]):
+    for index, who in enumerate(view["candidates"]):  # index 0 is C, index 1 is E
         edges = view["edges"][who]
+        # You can unmask a candidate only if you know every mask it uses.
         if not all(edge in view["knownMasks"] for edge in edges):
             continue
+        # broadcast = input XOR mask XOR mask, so XOR both masks away again.
         candidate_input = hex(view["broadcasts"][who])
         for edge in edges:
             candidate_input = xor(candidate_input, hex(view["knownMasks"][edge]))
+        # The sender's input is the nonzero message; every other input is zero.
         sent = any(candidate_input)
         return index if sent else 1 - index
+    # No candidate can be unmasked: any answer is a coin flip.
     return 0
 `;
 
 export const PYTHON_STARTER = `def adversary(oracle) -> int:
-    # The immutable view contains candidates C/E, broadcasts, graph edges,
-    # the coalition's known masks, and the public aggregate.
     view = oracle.view(None)
-    # TODO: return 0 if C sent or 1 if E sent.
-    _ = view
+    # view is a dict. Try print(view) once to see all of it.
+    # view["broadcasts"]["C"]   C's broadcast, as hex text
+    # view["edges"]["C"]        the names of the two masks that C uses
+    # view["knownMasks"]        only the masks that your coalition knows, as hex text
+    # hex(text) turns hex text into bytes; xor(a, b) XORs two byte strings.
+    # TODO: decide who sent. Return 0 for C or 1 for E.
     return 0
 `;
 
 const pythonApiHint =
-  'def adversary(oracle) -> int returns exactly 0 for C or 1 for E. oracle.view(None) returns {"coalition": list[str], "candidates": ["C", "E"], "edges": dict[str, list[str]], "broadcasts": dict[str, str], "knownMasks": dict[str, str], "aggregate": str}. Hex strings encode exactly eight bytes.';
+  'def adversary(oracle) -> int: return 0 for C or 1 for E. oracle.view(None) returns a dict {"coalition": list[str], "candidates": ["C", "E"], "edges": dict[str, list[str]], "broadcasts": dict[str, str], "knownMasks": dict[str, str], "aggregate": str}. Each hex string is 8 bytes. Every call returns the same view.';
 
 function exercise(
   id: string,
   mode: CoalitionMode,
   label: string,
   description: string,
+  question: string,
   prediction: string,
   explanation: string,
 ): StudentExercise<0 | 1> {
@@ -48,20 +55,20 @@ function exercise(
     label,
     description,
     inputHint:
-      "Each trial runs the five-cycle A–B–C–D–E–A with fresh ideal masks. A fair bit chooses C or E to send one fresh nonzero eight-byte message. The immutable view reveals every broadcast and only the masks held by the named coalition.",
+      "Each game runs one round on the ring A–B–C–D–E–A with five new random masks. A hidden bit decides whether C or E sends a new nonzero 8-byte message. The view shows every broadcast, but only the masks that this coalition knows.",
     apiHint:
-      "async function attack(oracle) returns 0 for C or 1 for E. await oracle.view(null) returns the coalition view; repeated valid calls return the same snapshot.",
+      "async function attack(oracle) returns 0 for C or 1 for E. await oracle.view(null) returns the coalition view; every call returns the same view.",
     metric: {
       kind: "distinguishing",
       explanation:
-        "Success is the fraction of correct sender guesses; signed advantage is twice that rate minus one, retaining negative finite-sample estimates. The interval is Wilson’s success interval transformed to the advantage scale.",
+        "Success rate is the share of games in which your guess was right. Signed advantage is 2 × success rate − 1: 0 means no better than a coin flip, 1 means always right, and a short run can give a negative value. The Wilson 95% interval shows which advantages fit the games you ran.",
     },
     card: withReading("challenge", {
       construction: label,
-      game: "Receive only one coalition’s view of a fresh fair-bit DC-net round and return which candidate sent.",
+      game: "You get one coalition’s view of a new DC-net round in which C or E sent the message. Return who sent: 0 for C, 1 for E.",
       budget:
-        "The view is immutable. Repeated valid view calls return the same data and no additional randomness; malformed calls fail the trial closed.",
-      predict: prediction,
+        "One call is enough: every call to oracle.view(None) returns the same view. A call with anything other than None stops the batch.",
+      predict: question,
     }),
     starter:
       "async function attack(oracle) {\n  const view = await oracle.view(null);\n  void view;\n  return 0;\n}",
@@ -70,7 +77,7 @@ function exercise(
       source:
         "async function attack(oracle) {\n  const view = await oracle.view(null);\n  void view;\n  return 0;\n}",
       pythonSource: PYTHON_UNMASK_ATTACK,
-      title: "Unmask any candidate whose incident masks are all known",
+      title: "Unmask every candidate whose masks are all known",
       prediction,
       explanation,
     },
@@ -83,25 +90,28 @@ export const senderExercises: readonly StudentExercise<0 | 1>[] = [
     "dc-observer",
     "observer",
     "Outside observer: broadcasts only",
-    "The observer sees every broadcast and their public XOR, but holds no pairwise mask.",
-    "Success exactly 1/2, advantage 0: the candidates remain in the same honest component, so the two fair-bit views have identical distributions.",
-    "The public aggregate reveals the message, not which compatible participant contributed it.",
+    "The observer sees every broadcast and the aggregate (the XOR of all broadcasts), but knows no mask.",
+    "Can any program that sees only the broadcasts do better than a coin flip (success rate 1/2)?",
+    "Success rate exactly 1/2 and advantage 0, for every program. Without masks, the view when C sent and the view when E sent have exactly the same distribution.",
+    "The aggregate shows the message, but not who sent it. Every broadcast includes masks that the observer does not know, so each one looks random.",
   ),
   exercise(
     "dc-isolating",
     "isolating",
     "Coalition {B, D}: C is isolated",
-    "B and D pool masks AB, BC, CD and DE, including both masks incident to C.",
-    "Success exactly 1, advantage 1: C’s broadcast XOR BC XOR CD is C’s input, so the coalition directly learns whether C sent.",
-    "Removing B and D leaves C alone while E remains connected to A. The coalition can therefore distinguish the two candidate senders in every valid trial.",
+    "B and D share their masks AB, BC, CD and DE. These include both masks that C uses, BC and CD.",
+    "B and D know both masks that C uses. What success rate can your program reach?",
+    "Success rate exactly 1 and advantage 1. C’s broadcast XOR BC XOR CD is C’s input: the message if C sent, and zero bytes if E sent.",
+    "Remove B and D from the ring: C is left alone, and E stays connected only to A. The coalition knows every mask that C uses, so it can remove them and read C’s input directly.",
   ),
   exercise(
     "dc-path",
     "path",
     "Control: coalition {B} alone",
-    "B holds AB and BC, while C and E stay connected through the honest path C–D–E–A.",
-    "Success exactly 1/2, advantage 0: neither candidate can be unmasked and the two fair-bit views have identical distributions.",
-    "A coalition narrows anonymity through the honest graph it leaves behind. Here one colluder does not separate C from E.",
+    "B knows only AB and BC. C and E stay connected through the honest path C–D–E–A.",
+    "B alone knows the masks AB and BC. Can any program do better than a coin flip here?",
+    "Success rate exactly 1/2 and advantage 0, for every program. Neither candidate can be unmasked, and the two views have exactly the same distribution.",
+    "Removing B leaves the path C–D–E–A, so masks that B does not know still connect C and E. The same program that always wins against B and D is only a coin flip here.",
   ),
 ];
 
@@ -110,40 +120,40 @@ export function mountSenderChallenge(panel: HTMLElement): void {
     exercises: senderExercises,
     kind: "Distinguish",
     level: "Intermediate",
-    goal: "Write a Python sender-tracing attack and measure what each coalition can actually distinguish.",
+    goal: "Write a Python program that guesses who sent the message, and measure how well each coalition can do it.",
     heading: "Challenge",
     kicker: "STUDENT-WRITTEN PYTHON",
     intro:
-      "Play an observer or coalition against one fresh DC-net round. The hidden sender is C or E, and your program receives only the selected coalition’s view before naming which candidate sent. Comparing connected and isolated candidates makes the lab’s sender-anonymity boundary measurable.",
+      "In each game, C or E sends one message in a round of this lab’s DC-net. Your program sees what one observer or coalition sees: every broadcast, and only the masks that the coalition knows. It must say who sent. Compare the three choices to see when the sender stays hidden.",
     rules:
-      "Each independent trial samples a fair hidden bit, a fresh nonzero eight-byte message and fresh pairwise masks. Your program may inspect the immutable view and must return the integer 0 for C or 1 for E. A malformed call, wrong return type, exception or timeout aborts the batch.",
+      "Each game draws a new hidden bit, a new nonzero 8-byte message and five new random masks. Your program calls oracle.view(None) and must return the number 0 for C or 1 for E. A wrong call, a wrong return value, an error or a timeout stops the whole batch.",
     worlds: [
       {
         label: "b = 0",
         title: "C sends",
-        description: "Only C contributes the fresh nonzero message.",
+        description: "C’s input is the message. All other inputs are zero.",
       },
       {
         label: "b = 1",
         title: "E sends",
-        description: "Only E contributes the same fresh nonzero message.",
+        description: "E’s input is the message. All other inputs are zero.",
       },
     ],
     runtimeHint:
-      "Every trial gets a fresh Python namespace, hidden bit, payload and masks. Python runs in a dedicated worker with an external deadline; a timeout terminates that worker and a later Run starts clean.",
+      "Your program starts again from the beginning in every game, with a new hidden bit, message and masks. Python runs in a separate worker. If one game takes longer than 4 seconds, the worker is stopped, and the next Run starts it again.",
     traceHint:
-      "The transcript records the selected coalition and the number of masks in its public view. It never exports the hidden bit, unused masks or random state before scoring.",
+      "The record of the last game shows the coalition and how many masks it knew. It shows the sender only after your answer has been scored.",
     languages: ["python"],
     classroom: {
       title: "A classroom experiment",
       steps: [
-        "Derive why the outside observer cannot distinguish C from E before running code.",
-        "Use B and D’s known masks to reconstruct C’s input, then test the exact prediction.",
-        "Run the same program with B alone and explain why C and E remain connected.",
-        "Name the smallest coalition that isolates E and justify it from the key graph.",
+        "Before running any code, explain why the outside observer cannot tell C from E.",
+        "Use the masks that B and D know to rebuild C’s input, then check the predicted success rate.",
+        "Run the same program against B alone and explain why C and E stay connected.",
+        "Name the smallest coalition that would isolate E, and explain your answer with the ring.",
       ],
       handIn:
-        "Submit your Python programs, predictions, batch history and Wilson intervals, plus a paragraph explaining why the anonymity set is graph-dependent.",
+        "Hand in your Python programs, your predictions, the batch results with their intervals, and one paragraph on why the set of possible senders depends on the key graph.",
       link: {
         href: "https://github.com/systemslibrarian/crypto-lab-dc-net/blob/main/docs/attack-challenge.md",
         label: "Instructor and student worksheet",
