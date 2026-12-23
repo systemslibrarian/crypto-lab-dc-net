@@ -29,7 +29,7 @@
     "doi": "10.1145/1866307.1866346",
     "catalogId": "CL10418",
     "checkedUtc": "2026-12-23",
-    "note": "Starts from the weakness that Exhibit 4 shows, that plain DC-nets leave a group open to denial of service by its own members, and builds pre-planned DC-net runs from a shuffled set of pseudorandom seeds so that such disruption can be traced to the member who caused it: the accountability that this lab’s commit-and-reveal step does not provide."
+    "note": "Starts from the weakness that the Disruption exhibit shows, that plain DC-nets leave a group open to denial of service by its own members, and builds pre-planned DC-net runs from a shuffled set of pseudorandom seeds so that such disruption can be traced to the member who caused it: the accountability that this lab’s commit-and-reveal step does not provide."
   },
   {
     "label": "Collision, disruption and accountability boundaries, Challenge",
@@ -43,12 +43,12 @@
     "note": "Collision, disruption and accountability boundaries: The early protocol checks and verification modes show why proactively verifiable contributions are not inherited by this basic DC-net model. Challenge: Verdict adds checks that catch participants who send bad data. This Challenge has no such checks; read Verdict only to compare."
   },
   {
-    "label": "Attacks on accountable DC-nets",
+    "label": "Security analysis of Dissent",
     "citation": "Ewa Syta, Henry Corrigan-Gibbs, Shu-Chun Weng, David Isaac Wolinsky, Bryan Ford and Aaron Johnson, “Security Analysis of Accountable Anonymity in Dissent,” ACM Transactions on Information and System Security 17(1), 2014, pp. 1–35.",
     "doi": "10.1145/2629621",
     "catalogId": "CL19601",
     "checkedUtc": "2026-12-23",
-    "note": "Explains why exposing a disruptive member without exposing honest ones is hard, since many forms of misbehavior are inherently undetectable, fixes several attacks on the original Dissent protocol, and proves what the hardened protocol guarantees; read it beside Exhibit 4, where a correctly shaped jam goes unidentified."
+    "note": "Explains why exposing a disruptive member without exposing honest ones is hard, since many forms of misbehavior are inherently undetectable, fixes several attacks on the original Dissent protocol, and proves what the hardened protocol guarantees; read it beside the Disruption exhibit, where a correctly shaped jam goes unidentified."
   },
   {
     "label": "Collision, disruption and accountability boundaries",

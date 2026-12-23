@@ -98,8 +98,11 @@ describe("Further reading data", () => {
   });
 
   it("keeps the worksheet's own source list pinned", () => {
+    const listed = READING_LIST.map(marker);
     for (const source of worksheetSources) {
       expect(worksheet).toContain(source);
+      // The worksheet cites only papers that the Further reading list holds.
+      expect(listed).toContain(source);
     }
     expect(worksheet.trim().split("\n").at(-1)).toContain(
       "doi:10.1007/978-3-662-54970-4_23",
